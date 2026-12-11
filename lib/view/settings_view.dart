@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:spiewnik/data/remote_content.dart';
 import 'package:spiewnik/model/app_settings_model.dart';
+import 'package:spiewnik/view/confirmation_dialog.dart';
 import 'package:spiewnik/model/font_size_model.dart';
 import 'package:spiewnik/theme/app_colors.dart';
 import 'package:spiewnik/view/data_migration_notice.dart';
@@ -35,6 +37,7 @@ class SettingsView extends StatelessWidget {
           SettingsSection(
             title: 'Aplikacja',
             children: [
+              const DownloadedAudioRow(),
               SettingsRow(
                 icon: Icons.sms,
                 label: 'Kontakt',
@@ -204,6 +207,64 @@ class _AppearanceSection extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// „Pobrane podkłady”: size of the downloaded backing tracks, tap to delete them. Absent without remote content.
+class DownloadedAudioRow extends StatefulWidget {
+  const DownloadedAudioRow({super.key});
+
+  @override
+  State<DownloadedAudioRow> createState() => _DownloadedAudioRowState();
+}
+
+class _DownloadedAudioRowState extends State<DownloadedAudioRow> {
+  RemoteContent? _remote;
+  int? _bytes;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    try {
+      _remote = Provider.of<RemoteContent?>(context, listen: false);
+    } on ProviderNotFoundException {
+      _remote = null;
+    }
+    _refresh();
+  }
+
+  Future<void> _refresh() async {
+    final bytes = await _remote?.cache.sizeOf('audio');
+    if (mounted) {
+      setState(() => _bytes = bytes);
+    }
+  }
+
+  Future<void> _delete() async {
+    final confirmed = await showConfirmationDialog(
+      context,
+      title: 'Usunąć pobrane podkłady?',
+      message: 'Podkłady można pobrać ponownie, gdy będziesz online.',
+      confirmLabel: 'Usuń',
+    );
+    if (confirmed) {
+      await _remote?.cache.clear('audio');
+      await _refresh();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = _bytes;
+    if (_remote == null || bytes == null) {
+      return const SizedBox.shrink();
+    }
+    return SettingsRow(
+      icon: Icons.music_note,
+      label: 'Pobrane podkłady',
+      value: bytes == 0 ? 'brak' : '${(bytes / 1000000).toStringAsFixed(1).replaceAll('.', ',')} MB',
+      onTap: bytes == 0 ? null : _delete,
     );
   }
 }

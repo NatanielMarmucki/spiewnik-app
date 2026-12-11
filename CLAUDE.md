@@ -19,6 +19,8 @@ UI po polsku; kod, komentarze, commity i opisy PR po angielsku.
   trzymany w pamięci, nie w bazie; filtr w `SongViewModel`.
 - Listy pieśni: encje `Playlist`/`PlaylistItem` (`lib/model/playlist_model.dart`), `PlaylistRepository`, `PlaylistViewModel`.
   Pieśń ze zbioru wskazywana numerem, własna — id. `lib/export/` — PDF listy i format pliku `.spiewnik`.
+- `lib/chords/` — czysty Dart: parser ChordPro i transpozycja w polskiej notacji. `lib/data/remote_content.dart`, `manifest_repository.dart`,
+  `file_cache_service.dart` — manifest z CDN (`cdn.marmucki.dev`), cache plików, akordy i podkłady audio; bez sieci aplikacja działa jak dawniej.
 - `lib/viewmodel/` — view modele: zwykłe klasy z `ValueNotifier`, zależności przez konstruktor.
 - `lib/view/` — ekrany. `SongDetailView` to `PageView` po całym śpiewniku: zmiana pieśni przewraca stronę, nie otwiera
   nowego ekranu. `ScreenWakeLock` (`view/screen_wake_lock.dart`) trzyma ekran włączony, gdy pieśń jest otwarta.
@@ -53,7 +55,7 @@ UI po polsku; kod, komentarze, commity i opisy PR po angielsku.
 - `test/fixtures/*.sqlite*` — prawdziwe bazy z iOS, tylko do odczytu. Dane syntetyczne twórz na kopiach
   (`CoreDataFixtures.copyTo` + `changeCopy`) i oznaczaj komentarzem `SYNTHETIC DATA`. Puste `-wal` i `-shm` są celowe.
 - Klucze SharedPreferences (`whatsNewShown`, `mySongsShowLists`, `playlistReorderHintSeen`, `fontSize`, `lineHeight`, `launch_count`, `last_run_app_version`, `songs_data_version`,
-  `coreDataMigration*`, `legacySettingsMigrationDone`, `postMigrationWelcomeShown`) — są na urządzeniach użytkowników.
+  `coreDataMigration*`, `legacySettingsMigrationDone`, `postMigrationWelcomeShown`, `songViewChords`, `chordTranspose.<XXXX>`) — są na urządzeniach użytkowników.
 - `assets/songs_data.json` — generowany przez `tools/song_merge/`, nie edytować ręcznie.
 - `android/key.properties` i `android/upload_certificate.pem` — nie otwierać, nie cytować.
 

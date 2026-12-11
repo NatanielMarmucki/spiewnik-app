@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:logger/logger.dart';
+import 'package:spiewnik/data/audio_playback.dart';
 import 'package:spiewnik/data/file_cache_service.dart';
 import 'package:spiewnik/data/manifest_repository.dart';
 import 'package:spiewnik/model/manifest.dart';
@@ -10,7 +11,15 @@ class RemoteContent {
   final FileCacheService cache;
   final Logger logger;
 
-  RemoteContent({required this.manifestRepository, required this.cache, required this.logger});
+  /// Makes one player per song screen; replaced by a fake in tests.
+  final AudioPlayback Function() createPlayer;
+
+  RemoteContent({
+    required this.manifestRepository,
+    required this.cache,
+    required this.logger,
+    this.createPlayer = JustAudioPlayback.new,
+  });
 
   ValueListenable<Manifest> get manifest => manifestRepository.manifest;
 

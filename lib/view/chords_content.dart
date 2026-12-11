@@ -8,6 +8,7 @@ import 'package:spiewnik/model/font_size_model.dart';
 import 'package:spiewnik/model/manifest.dart';
 import 'package:spiewnik/theme/app_colors.dart';
 import 'package:spiewnik/theme/song_text_scale.dart';
+import 'package:spiewnik/view/audio_player_bar.dart';
 import 'package:spiewnik/view/widgets/song_content.dart';
 
 /// A page of a song: the text, or - when the manifest has chords for it - a „Tekst | Akordy” switch above it.
@@ -40,25 +41,30 @@ class SongPageBody extends StatelessWidget {
     return ValueListenableBuilder<Manifest>(
       valueListenable: remote.manifest,
       builder: (context, manifest, _) {
-        if (!manifest.hasChords(Manifest.idFor(number))) {
+        final id = Manifest.idFor(number);
+        final hasChords = manifest.hasChords(id);
+        final hasAudio = manifest.hasAudio(id);
+        if (!hasChords && !hasAudio) {
           return SongContent(content: content);
         }
         return Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(SongTextScale.sideMargin, 8.0, SongTextScale.sideMargin, 0),
-              child: SegmentedButton<bool>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(value: false, label: Text('Tekst')),
-                  ButtonSegment(value: true, label: Text('Akordy')),
-                ],
-                selected: {chordsMode},
-                onSelectionChanged: (s) => onModeChanged(s.single),
+            if (hasChords)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(SongTextScale.sideMargin, 8.0, SongTextScale.sideMargin, 0),
+                child: SegmentedButton<bool>(
+                  showSelectedIcon: false,
+                  segments: const [
+                    ButtonSegment(value: false, label: Text('Tekst')),
+                    ButtonSegment(value: true, label: Text('Akordy')),
+                  ],
+                  selected: {chordsMode},
+                  onSelectionChanged: (s) => onModeChanged(s.single),
+                ),
               ),
-            ),
+            if (hasAudio) AudioPlayerBar(key: ValueKey('audio$number'), number: number, remote: remote),
             Expanded(
-              child: chordsMode
+              child: hasChords && chordsMode
                   ? ChordsContent(key: ValueKey('chords$number'), number: number, remote: remote)
                   : SongContent(content: content),
             ),
