@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:spiewnik/data/remote_content.dart';
+import 'package:spiewnik/model/app_settings_model.dart';
 import 'package:spiewnik/model/manifest.dart';
 import 'package:spiewnik/view/chords_content.dart';
 import 'package:spiewnik/view/widgets/chords_dock.dart';
@@ -91,6 +92,7 @@ class SongDetailViewState extends State<SongDetailView> {
   /// „Akordy” was the last tab picked; it applies to every song that has chords.
   bool _chordsMode = false;
   RemoteContent? _remote;
+  AppSettingsModel? _settings;
 
   /// Transposition of the shown song in semitones, kept per song (`chordTranspose.<XXXX>`).
   int _transpose = 0;
@@ -170,7 +172,11 @@ class SongDetailViewState extends State<SongDetailView> {
   bool get _showDock {
     final number = _page.song?.number;
     final remote = _remote;
-    return _chordsMode && number != null && remote != null && remote.manifest.value.hasChords(Manifest.idFor(number));
+    return _chordsMode &&
+        (_settings?.chordsEnabled ?? false) &&
+        number != null &&
+        remote != null &&
+        remote.manifest.value.hasChords(Manifest.idFor(number));
   }
 
   @override
@@ -181,6 +187,11 @@ class SongDetailViewState extends State<SongDetailView> {
       _remote = Provider.of<RemoteContent?>(context, listen: false);
     } on ProviderNotFoundException {
       _remote = null;
+    }
+    try {
+      _settings = Provider.of<AppSettingsModel>(context, listen: false);
+    } on ProviderNotFoundException {
+      _settings = null;
     }
   }
 
@@ -297,7 +308,7 @@ class SongDetailViewState extends State<SongDetailView> {
             },
           ),
           bottomNavigationBar: ListenableBuilder(
-            listenable: Listenable.merge([if (_remote != null) _remote!.manifest]),
+            listenable: Listenable.merge([if (_remote != null) _remote!.manifest, if (_settings != null) _settings!]),
             builder: (context, _) {
               final fontSize = context.watch<FontSizeModel>();
               return Column(

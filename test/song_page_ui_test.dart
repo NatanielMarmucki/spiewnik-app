@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:spiewnik/model/app_settings_model.dart';
 import 'package:spiewnik/model/font_size_model.dart';
 import 'package:spiewnik/theme/theme.dart';
 import 'package:spiewnik/view/chords_content.dart';
@@ -13,15 +14,21 @@ import 'support/fake_remote_content.dart';
 
 void main() {
   late Directory tmp;
+  late AppSettingsModel settings;
 
-  setUp(() {
-    SharedPreferences.setMockInitialValues({});
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({'chordsEnabled': true});
     tmp = Directory.systemTemp.createTempSync('song_page');
+    settings = AppSettingsModel();
+    await settings.loaded;
   });
   tearDown(() => tmp.deleteSync(recursive: true));
 
-  Widget host(Widget child) => ChangeNotifierProvider(
-        create: (_) => FontSizeModel(),
+  Widget host(Widget child) => MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => FontSizeModel()),
+          ChangeNotifierProvider<AppSettingsModel>.value(value: settings),
+        ],
         child: MaterialApp(theme: lightTheme, home: Scaffold(body: child)),
       );
 
@@ -60,6 +67,17 @@ void main() {
       await settle(tester);
       expect(find.text('Akordy'), findsNothing);
       expect(find.text('Tekst pieśni'), findsOneWidget);
+    });
+
+    testWidgets('chords switched off in settings: no tabs, the backing track stays', (tester) async {
+      await settings.setChordsEnabled(false);
+      final remote = FakeRemote(chordsText: '[a]x', dir: tmp);
+      await tester.pumpWidget(host(page(remote, 14, chords: true)));
+      await settle(tester);
+      expect(find.text('Akordy'), findsNothing);
+      expect(find.text('Podkład 2,8 MB'), findsOneWidget);
+      expect(find.text('Tekst pieśni'), findsOneWidget);
+      expect((await SharedPreferences.getInstance()).getBool('chordsEnabled'), isFalse);
     });
 
     testWidgets('tapping a tab reports the mode', (tester) async {

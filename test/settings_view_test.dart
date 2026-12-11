@@ -118,7 +118,7 @@ void main() {
       await tester.pump();
       expect(wakelock.enabled, isTrue);
 
-      await tapVisible(tester, find.byType(Switch));
+      await tapVisible(tester, find.byType(Switch).first);
 
       expect(appSettings.keepScreenOn, isFalse);
       expect(wakelock.enabled, isFalse, reason: 'blokada schodzi, choć pieśń jest otwarta');
@@ -138,10 +138,22 @@ void main() {
     testWidgets('is saved in preferences', (tester) async {
       await pumpSettings(tester);
 
-      await tapVisible(tester, find.byType(Switch));
+      await tapVisible(tester, find.byType(Switch).first);
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool(AppSettingsModel.keepScreenOnKey), isFalse);
+    });
+  });
+
+  group('chords', () {
+    testWidgets('are off by default; the switch turns them on and saves it', (tester) async {
+      await pumpSettings(tester);
+      expect(appSettings.chordsEnabled, isFalse);
+
+      await tapVisible(tester, find.byType(Switch).last);
+
+      expect(appSettings.chordsEnabled, isTrue);
+      expect((await SharedPreferences.getInstance()).getBool(AppSettingsModel.chordsEnabledKey), isTrue);
     });
   });
 

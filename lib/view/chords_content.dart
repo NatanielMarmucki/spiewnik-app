@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:spiewnik/chords/chord_transposer.dart';
 import 'package:spiewnik/chords/chordpro_parser.dart';
 import 'package:spiewnik/data/remote_content.dart';
+import 'package:spiewnik/model/app_settings_model.dart';
 import 'package:spiewnik/model/font_size_model.dart';
 import 'package:spiewnik/model/manifest.dart';
 import 'package:spiewnik/theme/app_colors.dart';
@@ -59,11 +60,12 @@ class _SongPageBodyState extends State<SongPageBody> {
     if (remote == null || number == null) {
       return SongContent(content: widget.content);
     }
+    final chordsEnabled = context.watch<AppSettingsModel>().chordsEnabled;
     return ValueListenableBuilder<Manifest>(
       valueListenable: remote.manifest,
       builder: (context, manifest, _) {
         final id = Manifest.idFor(number);
-        final hasChords = manifest.hasChords(id);
+        final hasChords = chordsEnabled && manifest.hasChords(id);
         final hasAudio = manifest.hasAudio(id);
         if (!hasChords && !hasAudio) {
           return SongContent(content: widget.content);

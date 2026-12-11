@@ -152,6 +152,12 @@ class _ReadingSection extends StatelessWidget {
           value: appSettings.keepScreenOn,
           onChanged: appSettings.setKeepScreenOn,
         ),
+        SettingsSwitch(
+          label: 'Akordy',
+          description: 'Przy pieśniach, które je mają, pojawia się zakładka „Akordy” z transpozycją.',
+          value: appSettings.chordsEnabled,
+          onChanged: appSettings.setChordsEnabled,
+        ),
       ],
     );
   }

@@ -14,18 +14,23 @@ import 'package:spiewnik/view/screen_wake_lock.dart';
 class AppSettingsModel with ChangeNotifier {
   static const String themeModeKey = 'themeMode';
   static const String keepScreenOnKey = 'keepScreenOn';
+  static const String chordsEnabledKey = 'chordsEnabled';
 
   static const ThemeMode defaultThemeMode = ThemeMode.system;
   static const bool defaultKeepScreenOn = true;
 
   ThemeMode _themeMode = defaultThemeMode;
   bool _keepScreenOn = defaultKeepScreenOn;
+  bool _chordsEnabled = false;
 
   /// Completes when the settings are loaded. Useful in tests.
   late final Future<void> loaded;
 
   ThemeMode get themeMode => _themeMode;
   bool get keepScreenOn => _keepScreenOn;
+
+  /// The „Akordy” tab and the tone dock on song screens; off until the user turns it on.
+  bool get chordsEnabled => _chordsEnabled;
 
   AppSettingsModel() {
     loaded = _load();
@@ -35,8 +40,16 @@ class AppSettingsModel with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _themeMode = _themeModeFromName(prefs.getString(themeModeKey));
     _keepScreenOn = prefs.getBool(keepScreenOnKey) ?? defaultKeepScreenOn;
+    _chordsEnabled = prefs.getBool(chordsEnabledKey) ?? false;
     ScreenWakeLock.enabled = _keepScreenOn;
     notifyListeners();
+  }
+
+  Future<void> setChordsEnabled(bool value) async {
+    _chordsEnabled = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(chordsEnabledKey, value);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {
