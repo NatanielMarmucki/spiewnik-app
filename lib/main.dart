@@ -39,6 +39,11 @@ import 'package:spiewnik/viewmodel/settings_viewmodel.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:logger/logger.dart';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
+import 'package:spiewnik/data/file_cache_service.dart';
+import 'package:spiewnik/data/manifest_repository.dart';
+import 'package:spiewnik/data/remote_content.dart';
 
 final logger = Logger(
   printer: PrettyPrinter(
@@ -120,10 +125,13 @@ void main() async {
     migratedFontSize: migratedFontSize,
   );
 
+  final remote = await _setUpRemoteContent();
+
   runApp(
     MultiProvider(
       providers: [
         Provider<Store>.value(value: objectBoxStore),
+        Provider<RemoteContent?>.value(value: remote),
         ChangeNotifierProvider(create: (_) => FontSizeModel()),
         ChangeNotifierProvider(create: (_) => AppSettingsModel()),
         Provider(create: (_) => SettingsViewModel()),
@@ -135,6 +143,24 @@ void main() async {
   // Outside `build`: the review prompt is a side effect of launching, not part of drawing the screen
   // (point 7 of ARCHITECTURE-PROPOSAL.md). No `await`, so the first frame is not delayed.
   unawaited(ReviewService(logger: logger).onLaunch());
+}
+
+/// The manifest is read from disk here (fast) and refreshed in the background; without it the app has no chords
+/// and no audio but works as before.
+Future<RemoteContent?> _setUpRemoteContent() async {
+  try {
+    final dir = await getApplicationSupportDirectory();
+    final repository = ManifestRepository(storage: File('${dir.path}/manifest.json'), logger: logger);
+    await repository.start();
+    return RemoteContent(
+      manifestRepository: repository,
+      cache: FileCacheService(Directory('${dir.path}/remote')),
+      logger: logger,
+    );
+  } catch (e, s) {
+    logger.e('Remote content is off.', error: e, stackTrace: s);
+    return null;
+  }
 }
 
 /// Without the table of contents the app still works, only without the category filter.

@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:spiewnik/data/remote_content.dart';
+import 'package:spiewnik/model/app_settings_model.dart';
+import 'package:spiewnik/model/manifest.dart';
+import 'package:spiewnik/view/chords_content.dart';
+import 'package:spiewnik/view/widgets/backing_bar.dart';
+import 'package:spiewnik/view/widgets/chords_dock.dart';
 import 'package:spiewnik/model/font_size_model.dart';
 import 'package:spiewnik/model/song_model.dart';
 import 'package:spiewnik/view/add_to_playlist_sheet.dart';
@@ -13,7 +20,6 @@ import 'package:spiewnik/view/screen_wake_lock.dart';
 import 'package:spiewnik/view/settings_view.dart';
 import 'package:spiewnik/view/widgets/go_to_song_dialog.dart';
 import 'package:spiewnik/view/widgets/song_bottom_bar.dart';
-import 'package:spiewnik/view/widgets/song_content.dart';
 import 'package:spiewnik/view/widgets/song_options_sheet.dart';
 
 /// Songs of a list, when a song is opened from it: the pages follow the order of the list.
@@ -82,6 +88,16 @@ class _Page {
 class SongDetailViewState extends State<SongDetailView> {
   late final PageController _pageController;
 
+  static const String _modeKey = 'songViewChords';
+
+  /// „Akordy” was the last tab picked; it applies to every song that has chords.
+  bool _chordsMode = false;
+  RemoteContent? _remote;
+  AppSettingsModel? _settings;
+
+  /// Transposition of the shown song in semitones, kept per song (`chordTranspose.<XXXX>`).
+  int _transpose = 0;
+
   /// Position of the shown song: in [SongViewModel.allSongsNotifier], which lists songs by number, or on the list.
   late int _index;
 
@@ -118,6 +134,81 @@ class SongDetailViewState extends State<SongDetailView> {
     ScreenWakeLock.acquire();
     _index = _list == null ? _indexOfNumber(_songs, widget.song!.number) : widget.initialIndex;
     _pageController = PageController(initialPage: _index);
+    SharedPreferences.getInstance().then((prefs) {
+      if (mounted && prefs.getBool(_modeKey) == true) {
+        setState(() => _chordsMode = true);
+      }
+    });
+    _loadTranspose();
+  }
+
+  String? get _transposeKey {
+    final number = _page.song?.number;
+    return number == null ? null : 'chordTranspose.${Manifest.idFor(number)}';
+  }
+
+  Future<void> _loadTranspose() async {
+    final key = _transposeKey;
+    if (key == null) {
+      return;
+    }
+    final saved = (await SharedPreferences.getInstance()).getInt(key) ?? 0;
+    // The page may have been turned meanwhile.
+    if (mounted && key == _transposeKey) {
+      setState(() => _transpose = saved.clamp(-11, 11));
+    }
+  }
+
+  Future<void> _setTranspose(int value) async {
+    final key = _transposeKey;
+    if (key == null) {
+      return;
+    }
+    final v = value.clamp(-11, 11);
+    setState(() => _transpose = v);
+    final prefs = await SharedPreferences.getInstance();
+    await (v == 0 ? prefs.remove(key) : prefs.setInt(key, v));
+  }
+
+  /// Number of the shown song when it has a backing track in the manifest.
+  int? get _backingNumber {
+    final number = _page.song?.number;
+    final remote = _remote;
+    final enabled = _settings?.backingEnabled ?? false;
+    return enabled && number != null && remote != null && remote.manifest.value.hasAudio(Manifest.idFor(number))
+        ? number
+        : null;
+  }
+
+  bool get _showDock {
+    final number = _page.song?.number;
+    final remote = _remote;
+    return _chordsMode &&
+        (_settings?.chordsEnabled ?? false) &&
+        number != null &&
+        remote != null &&
+        remote.manifest.value.hasChords(Manifest.idFor(number));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Absent when the app could not set up the cache: then there are simply no chords.
+    try {
+      _remote = Provider.of<RemoteContent?>(context, listen: false);
+    } on ProviderNotFoundException {
+      _remote = null;
+    }
+    try {
+      _settings = Provider.of<AppSettingsModel>(context, listen: false);
+    } on ProviderNotFoundException {
+      _settings = null;
+    }
+  }
+
+  void _setChordsMode(bool value) {
+    setState(() => _chordsMode = value);
+    SharedPreferences.getInstance().then((prefs) => prefs.setBool(_modeKey, value));
   }
 
   @override
@@ -203,20 +294,48 @@ class SongDetailViewState extends State<SongDetailView> {
             controller: _pageController,
             physics: const _PageTurnPhysics(),
             itemCount: _count,
-            onPageChanged: (index) => setState(() => _index = index),
+            onPageChanged: (index) {
+              setState(() {
+                _index = index;
+                _transpose = 0;
+              });
+              _loadTranspose();
+            },
             itemBuilder: (context, index) {
               final page = _pageAt(songs, index);
               return _PageEdge(
                 controller: _pageController,
                 index: index,
-                child: SongContent(
+                child: SongPageBody(
                   key: ValueKey(index),
                   content: page.content,
+                  number: page.song?.number,
+                  remote: _remote,
+                  chordsMode: _chordsMode,
+                  transpose: _transpose,
+                  onModeChanged: _setChordsMode,
                 ),
               );
             },
           ),
-          bottomNavigationBar: list == null
+          bottomNavigationBar: ListenableBuilder(
+            listenable: Listenable.merge([if (_remote != null) _remote!.manifest, if (_settings != null) _settings!]),
+            builder: (context, _) {
+              final fontSize = context.watch<FontSizeModel>();
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_backingNumber != null)
+                    BackingBar(key: ValueKey('backing$_backingNumber'), number: _backingNumber!, remote: _remote!),
+                  if (_showDock)
+                    ChordsDock(
+                      transpose: _transpose,
+                      onTranspose: (d) => _setTranspose(_transpose + d),
+                      onReset: () => _setTranspose(0),
+                      onSmaller: () => fontSize.setFontSize(fontSize.fontSize - 1),
+                      onLarger: () => fontSize.setFontSize(fontSize.fontSize + 1),
+                    ),
+                  list == null
               ? SongBottomBar(
                   previousNumber: _index > 0 ? songs[_index - 1].number : null,
                   nextNumber: _index < songs.length - 1 ? songs[_index + 1].number : null,
@@ -232,6 +351,10 @@ class SongDetailViewState extends State<SongDetailView> {
                   onPrevious: () => _turnTo(_index - 1),
                   onNext: () => _turnTo(_index + 1),
                 ),
+                ],
+              );
+            },
+          ),
         );
       },
     );

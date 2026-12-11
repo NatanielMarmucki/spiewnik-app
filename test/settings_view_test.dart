@@ -40,11 +40,10 @@ void main() {
   });
 
   Future<void> pumpSettings(WidgetTester tester, {Size? size}) async {
-    if (size != null) {
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1.0;
-      addTearDown(tester.view.reset);
-    }
+    // Taller than the default 800 x 600: the sections no longer all fit, and the list builds lazily.
+    tester.view.physicalSize = size ?? const Size(800, 1600);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
     fontSizeModel = FontSizeModel();
     appSettings = AppSettingsModel();
     await fontSizeModel.loaded;
@@ -118,7 +117,7 @@ void main() {
       await tester.pump();
       expect(wakelock.enabled, isTrue);
 
-      await tapVisible(tester, find.byType(Switch));
+      await tapVisible(tester, find.byType(Switch).first);
 
       expect(appSettings.keepScreenOn, isFalse);
       expect(wakelock.enabled, isFalse, reason: 'blokada schodzi, choć pieśń jest otwarta');
@@ -138,10 +137,34 @@ void main() {
     testWidgets('is saved in preferences', (tester) async {
       await pumpSettings(tester);
 
-      await tapVisible(tester, find.byType(Switch));
+      await tapVisible(tester, find.byType(Switch).first);
 
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.getBool(AppSettingsModel.keepScreenOnKey), isFalse);
+    });
+  });
+
+  group('chords', () {
+    testWidgets('are off by default; the switch turns them on and saves it', (tester) async {
+      await pumpSettings(tester);
+      expect(appSettings.chordsEnabled, isFalse);
+
+      await tapVisible(tester, find.byType(Switch).at(1));
+
+      expect(appSettings.chordsEnabled, isTrue);
+      expect((await SharedPreferences.getInstance()).getBool(AppSettingsModel.chordsEnabledKey), isTrue);
+    });
+  });
+
+  group('backing tracks', () {
+    testWidgets('are on by default; the switch turns them off and saves it', (tester) async {
+      await pumpSettings(tester);
+      expect(appSettings.backingEnabled, isTrue);
+
+      await tapVisible(tester, find.byType(Switch).last);
+
+      expect(appSettings.backingEnabled, isFalse);
+      expect((await SharedPreferences.getInstance()).getBool(AppSettingsModel.backingEnabledKey), isFalse);
     });
   });
 

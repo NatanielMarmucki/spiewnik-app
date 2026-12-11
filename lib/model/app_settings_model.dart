@@ -14,18 +14,28 @@ import 'package:spiewnik/view/screen_wake_lock.dart';
 class AppSettingsModel with ChangeNotifier {
   static const String themeModeKey = 'themeMode';
   static const String keepScreenOnKey = 'keepScreenOn';
+  static const String chordsEnabledKey = 'chordsEnabled';
+  static const String backingEnabledKey = 'backingEnabled';
 
   static const ThemeMode defaultThemeMode = ThemeMode.system;
   static const bool defaultKeepScreenOn = true;
 
   ThemeMode _themeMode = defaultThemeMode;
   bool _keepScreenOn = defaultKeepScreenOn;
+  bool _chordsEnabled = false;
+  bool _backingEnabled = true;
 
   /// Completes when the settings are loaded. Useful in tests.
   late final Future<void> loaded;
 
   ThemeMode get themeMode => _themeMode;
   bool get keepScreenOn => _keepScreenOn;
+
+  /// The „Akordy” tab and the tone dock on song screens; off until the user turns it on.
+  bool get chordsEnabled => _chordsEnabled;
+
+  /// The backing track player on song screens; on unless the user turns it off.
+  bool get backingEnabled => _backingEnabled;
 
   AppSettingsModel() {
     loaded = _load();
@@ -35,8 +45,24 @@ class AppSettingsModel with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _themeMode = _themeModeFromName(prefs.getString(themeModeKey));
     _keepScreenOn = prefs.getBool(keepScreenOnKey) ?? defaultKeepScreenOn;
+    _chordsEnabled = prefs.getBool(chordsEnabledKey) ?? false;
+    _backingEnabled = prefs.getBool(backingEnabledKey) ?? true;
     ScreenWakeLock.enabled = _keepScreenOn;
     notifyListeners();
+  }
+
+  Future<void> setBackingEnabled(bool value) async {
+    _backingEnabled = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(backingEnabledKey, value);
+  }
+
+  Future<void> setChordsEnabled(bool value) async {
+    _chordsEnabled = value;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(chordsEnabledKey, value);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

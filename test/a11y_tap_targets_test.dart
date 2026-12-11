@@ -166,7 +166,8 @@ void main() {
   });
 
   testWidgets('settings rows, switch and theme picker', (tester) async {
-    await pumpScreen(tester, (context) => const SettingsView());
+    // Tall enough to build every row of the lazily built list.
+    await pumpScreen(tester, (context) => const SettingsView(), size: const Size(411, 1500));
 
     expectTarget(tester, tapRegionOf(find.text('Nie gaś ekranu przy pieśni')), 'przełącznik blokady');
     expectTarget(tester, tapRegionOf(find.text('Kontakt')), 'ustawienia: Kontakt');
