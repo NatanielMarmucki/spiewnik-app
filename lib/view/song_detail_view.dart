@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:spiewnik/data/remote_content.dart';
+import 'package:spiewnik/model/manifest.dart';
 import 'package:spiewnik/view/chords_content.dart';
+import 'package:spiewnik/view/widgets/chords_dock.dart';
 import 'package:spiewnik/model/font_size_model.dart';
 import 'package:spiewnik/model/song_model.dart';
 import 'package:spiewnik/view/add_to_playlist_sheet.dart';
@@ -90,6 +92,9 @@ class SongDetailViewState extends State<SongDetailView> {
   bool _chordsMode = false;
   RemoteContent? _remote;
 
+  /// Transposition of the shown song in semitones, kept per song (`chordTranspose.<XXXX>`).
+  int _transpose = 0;
+
   /// Position of the shown song: in [SongViewModel.allSongsNotifier], which lists songs by number, or on the list.
   late int _index;
 
@@ -131,6 +136,41 @@ class SongDetailViewState extends State<SongDetailView> {
         setState(() => _chordsMode = true);
       }
     });
+    _loadTranspose();
+  }
+
+  String? get _transposeKey {
+    final number = _page.song?.number;
+    return number == null ? null : 'chordTranspose.${Manifest.idFor(number)}';
+  }
+
+  Future<void> _loadTranspose() async {
+    final key = _transposeKey;
+    if (key == null) {
+      return;
+    }
+    final saved = (await SharedPreferences.getInstance()).getInt(key) ?? 0;
+    // The page may have been turned meanwhile.
+    if (mounted && key == _transposeKey) {
+      setState(() => _transpose = saved.clamp(-11, 11));
+    }
+  }
+
+  Future<void> _setTranspose(int value) async {
+    final key = _transposeKey;
+    if (key == null) {
+      return;
+    }
+    final v = value.clamp(-11, 11);
+    setState(() => _transpose = v);
+    final prefs = await SharedPreferences.getInstance();
+    await (v == 0 ? prefs.remove(key) : prefs.setInt(key, v));
+  }
+
+  bool get _showDock {
+    final number = _page.song?.number;
+    final remote = _remote;
+    return _chordsMode && number != null && remote != null && remote.manifest.value.hasChords(Manifest.idFor(number));
   }
 
   @override
@@ -232,7 +272,13 @@ class SongDetailViewState extends State<SongDetailView> {
             controller: _pageController,
             physics: const _PageTurnPhysics(),
             itemCount: _count,
-            onPageChanged: (index) => setState(() => _index = index),
+            onPageChanged: (index) {
+              setState(() {
+                _index = index;
+                _transpose = 0;
+              });
+              _loadTranspose();
+            },
             itemBuilder: (context, index) {
               final page = _pageAt(songs, index);
               return _PageEdge(
@@ -244,12 +290,28 @@ class SongDetailViewState extends State<SongDetailView> {
                   number: page.song?.number,
                   remote: _remote,
                   chordsMode: _chordsMode,
+                  transpose: _transpose,
                   onModeChanged: _setChordsMode,
                 ),
               );
             },
           ),
-          bottomNavigationBar: list == null
+          bottomNavigationBar: ListenableBuilder(
+            listenable: Listenable.merge([if (_remote != null) _remote!.manifest]),
+            builder: (context, _) {
+              final fontSize = context.watch<FontSizeModel>();
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (_showDock)
+                    ChordsDock(
+                      transpose: _transpose,
+                      onTranspose: (d) => _setTranspose(_transpose + d),
+                      onReset: () => _setTranspose(0),
+                      onSmaller: () => fontSize.setFontSize(fontSize.fontSize - 1),
+                      onLarger: () => fontSize.setFontSize(fontSize.fontSize + 1),
+                    ),
+                  list == null
               ? SongBottomBar(
                   previousNumber: _index > 0 ? songs[_index - 1].number : null,
                   nextNumber: _index < songs.length - 1 ? songs[_index + 1].number : null,
@@ -265,6 +327,10 @@ class SongDetailViewState extends State<SongDetailView> {
                   onPrevious: () => _turnTo(_index - 1),
                   onNext: () => _turnTo(_index + 1),
                 ),
+                ],
+              );
+            },
+          ),
         );
       },
     );

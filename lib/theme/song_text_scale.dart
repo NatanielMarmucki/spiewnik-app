@@ -79,3 +79,6 @@ class SongTextScale {
     );
   }
 }
+
+/// Large system font (scale >= 1.3): the song bars drop their labels and keep icons (docs: song screen spec).
+bool isCompactTextScale(BuildContext context) => MediaQuery.textScalerOf(context).scale(1) >= 1.3;
