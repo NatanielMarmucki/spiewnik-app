@@ -27,6 +27,7 @@ class WelcomeView extends StatelessWidget {
     'Wyszukiwanie działa też bez polskich znaków',
     'Ustawienia rozmiaru tekstu i interlinii w jednym miejscu',
     'Filtr kategorii i listy pieśni pod nabożeństwo, ślub czy próbę chóru',
+    'Akordy z transpozycją i podkłady audio do wybranych pieśni',
   ];
   static const String continueLabel = 'Zaczynajmy';
   static const String continueSemanticsLabel = 'Zaczynajmy, przejdź do listy pieśni';

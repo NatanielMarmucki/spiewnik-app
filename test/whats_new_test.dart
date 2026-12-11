@@ -14,27 +14,34 @@ void main() {
   group('when it shows', () {
     setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    test('once, after an update from 12.0 to 12.1', () async {
-      expect(await whatsNew.decide(previousVersion: '12.0.0+7', currentVersion: '12.1.0+1'), isTrue);
-      expect(await whatsNew.decide(previousVersion: '12.0.0+7', currentVersion: '12.1.0+1'), isFalse);
-      expect((await SharedPreferences.getInstance()).getString(WhatsNew.shownKey), '12.1');
+    test('once, after an update from 12.1 to 12.2', () async {
+      expect(await whatsNew.decide(previousVersion: '12.1.0+8', currentVersion: '12.2.0+1'), isTrue);
+      expect(await whatsNew.decide(previousVersion: '12.1.0+8', currentVersion: '12.2.0+1'), isFalse);
+      expect((await SharedPreferences.getInstance()).getString(WhatsNew.shownKey), '12.2');
+    });
+
+    test('also for someone who had 12.1 shown, and for someone who skipped it', () async {
+      SharedPreferences.setMockInitialValues({WhatsNew.shownKey: '12.1'});
+      expect(await whatsNew.decide(previousVersion: '12.1.0+8', currentVersion: '12.2.0+1'), isTrue);
+      SharedPreferences.setMockInitialValues({});
+      expect(await whatsNew.decide(previousVersion: '12.0.0+7', currentVersion: '12.2.0+1'), isTrue);
     });
 
     test('also after an update from an old Android version', () async {
-      expect(await whatsNew.decide(previousVersion: '11.3.2+45', currentVersion: '12.1.0+1'), isTrue);
+      expect(await whatsNew.decide(previousVersion: '11.3.2+45', currentVersion: '12.2.0+1'), isTrue);
     });
 
     test('not on a clean install or an update from the old iOS app (no previous version)', () async {
-      expect(await whatsNew.decide(previousVersion: null, currentVersion: '12.1.0+1'), isFalse);
+      expect(await whatsNew.decide(previousVersion: null, currentVersion: '12.2.0+1'), isFalse);
     });
 
-    test('not within 12.1 (a build or patch update) and not before 12.1', () async {
-      expect(await whatsNew.decide(previousVersion: '12.1.0+1', currentVersion: '12.1.1+2'), isFalse);
-      expect(await whatsNew.decide(previousVersion: '12.0.0+6', currentVersion: '12.0.0+7'), isFalse);
+    test('not within 12.2 (a build or patch update) and not before 12.2', () async {
+      expect(await whatsNew.decide(previousVersion: '12.2.0+1', currentVersion: '12.2.1+2'), isFalse);
+      expect(await whatsNew.decide(previousVersion: '12.1.0+7', currentVersion: '12.1.0+8'), isFalse);
     });
 
     test('a version it cannot read means no sheet, not a crash', () async {
-      expect(await whatsNew.decide(previousVersion: 'dev', currentVersion: '12.1.0+1'), isFalse);
+      expect(await whatsNew.decide(previousVersion: 'dev', currentVersion: '12.2.0+1'), isFalse);
     });
   });
 

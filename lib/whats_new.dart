@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// list of changes covers this release too.
 class WhatsNew {
   /// The release the „Co nowego” sheet describes, major.minor. Change it together with the sheet's content.
-  static const String release = '12.1';
+  static const String release = '12.2';
 
   /// The last [release] whose sheet was shown. New key, see the list in CLAUDE.md.
   static const String shownKey = 'whatsNewShown';

@@ -23,51 +23,27 @@ class WhatsNewSheet extends StatelessWidget {
   const WhatsNewSheet({super.key});
 
   static const String title = 'Co nowego w wersji ${WhatsNew.release}';
-  static const String lead = 'Kilka nowości, które ułatwią przygotowanie śpiewu.';
+  static const String lead = 'Do wybranych pieśni dodaliśmy akordy i podkłady.';
   static const String closeLabel = 'Rozumiem';
 
   /// Change it together with [WhatsNew.release].
   static const List<WhatsNewItem> items = [
     (
-      icon: Icons.tune,
-      title: 'Filtr kategorii',
-      text: 'Przycisk z suwakami obok wyszukiwarki otwiera spis treści śpiewnika. Zaznacz na przykład „Ślub” '
-          'albo „Pogrzeb”, a lista pokaże tylko te pieśni.',
+      icon: Icons.music_note,
+      title: 'Akordy',
+      text: 'Przy pieśniach, które je mają, pojawia się zakładka „Akordy”: akordy stoją nad tekstem, a plusem '
+          'i minusem na dole zmienisz tonację. Włączysz je w Ustawieniach.',
     ),
     (
-      icon: Icons.format_list_numbered,
-      title: 'Listy pieśni',
-      text: 'W zakładce Moje › Listy zbierzesz pieśni pod nabożeństwo, ślub czy próbę chóru, w kolejności '
-          'śpiewania. Nową listę tworzysz plusem u góry.',
+      icon: Icons.play_circle_outline,
+      title: 'Podkłady',
+      text: 'Pod tekstem jest odtwarzacz podkładu. Podkład pobiera się dopiero po dotknięciu, a potem działa '
+          'bez internetu. Pobrane podkłady usuniesz w Ustawieniach, tam też wyłączysz odtwarzacz.',
     ),
     (
-      icon: Icons.add,
-      title: 'Dodawanie pieśni do listy',
-      text: 'Na liście przycisk „Dodaj pieśni” pozwala wyszukać i zaznaczyć pieśni. Możesz też przytrzymać '
-          'pieśń w Śpiewniku albo w Ulubionych, zaznaczyć kilka i dodać je naraz.',
-    ),
-    (
-      icon: Icons.play_arrow,
-      title: 'Śpiewanie po kolei',
-      text: 'Przycisk „Śpiewaj” otwiera pierwszą pieśń z listy, a strzałki na dole prowadzą w kolejności listy. '
-          'Kolejność zmienisz, przeciągając uchwyt przy pieśni.',
-    ),
-    (
-      icon: Icons.ios_share,
-      title: 'Udostępnianie listy',
-      text: 'Pod trzema kropkami na liście: numery pieśni do schowka, tytuły jako wiadomość albo pełne teksty '
-          'w PDF do wydruku.',
-    ),
-    (
-      icon: Icons.search,
-      title: 'Lepsze wyszukiwanie',
-      text: 'Słowa mogą być w dowolnej kolejności i w różnych formach: „chwała” znajdzie też „chwały”. '
-          'Najlepiej pasujące pieśni są na górze.',
-    ),
-    (
-      icon: Icons.check,
-      title: 'Poprawione teksty',
-      text: 'Poprawiliśmy znaki powtórzeń w kilkunastu pieśniach.',
+      icon: Icons.history,
+      title: 'Wcześniej, w wersji 12.1',
+      text: 'Filtr kategorii, listy pieśni pod nabożeństwo i próbę chóru oraz lepsze wyszukiwanie.',
     ),
   ];
 
