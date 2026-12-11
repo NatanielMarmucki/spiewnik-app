@@ -35,7 +35,8 @@ class ChordsDock extends StatelessWidget {
           label: label,
           excludeSemantics: true,
           onTap: onTap,
-          child: InkResponse(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
             onTap: onTap,
             child: SizedBox(width: 52, height: 52, child: Center(child: child)),
           ),
@@ -63,7 +64,8 @@ class ChordsDock extends StatelessWidget {
                 label: 'Ton ${valueLabel(transpose)}. Dotknij, aby wyzerować',
                 excludeSemantics: true,
                 onTap: onReset,
-                child: InkResponse(
+                child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
                   onTap: onReset,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minWidth: 48, minHeight: 52),

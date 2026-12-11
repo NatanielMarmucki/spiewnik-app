@@ -4,6 +4,13 @@ import 'package:spiewnik/theme/app_text_theme.dart';
 import 'package:spiewnik/theme/song_text_scale.dart';
 import 'package:spiewnik/viewmodel/backing_viewmodel.dart';
 
+/// Buttons here have neither the grey ripple nor the system click sound.
+final ButtonStyle quietButton = TextButton.styleFrom(
+  splashFactory: NoSplash.splashFactory,
+  enableFeedback: false,
+  overlayColor: Colors.transparent,
+);
+
 String _time(Duration d) => '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
 String _megabytes(int bytes) => '${(bytes / 1000000).toStringAsFixed(1).replaceAll('.', ',')} MB';
@@ -152,9 +159,9 @@ class _Tap extends StatelessWidget {
       liveRegion: liveRegion,
       excludeSemantics: true,
       onTap: onTap,
-      child: InkResponse(
+      child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        containedInkWell: true,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: Center(child: child)),
@@ -223,7 +230,7 @@ class BackingSheet extends StatelessWidget {
                   const SizedBox(height: 12),
                   Row(children: [
                     Expanded(child: Text('Pobieranie… ${(vm.progress * 100).round()}%', style: _ui(context, size: 15, color: colors.textSecondary))),
-                    TextButton(onPressed: vm.cancelDownload, child: Text('Anuluj', style: _ui(context, size: 15, weight: FontWeight.w600))),
+                    TextButton(style: quietButton, onPressed: vm.cancelDownload, child: Text('Anuluj', style: _ui(context, size: 15, weight: FontWeight.w600))),
                   ]),
                 ]);
               case BackingPhase.ready when vm.error == null:
@@ -235,7 +242,8 @@ class BackingSheet extends StatelessWidget {
                     label: vm.playing ? 'Wstrzymaj podkład' : 'Odtwórz podkład',
                     excludeSemantics: true,
                     onTap: vm.togglePlay,
-                    child: InkResponse(
+                    child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
                       onTap: vm.togglePlay,
                       child: SizedBox(
                         width: 64,
@@ -292,6 +300,9 @@ class BackingSheet extends StatelessWidget {
                   OutlinedButton(
                     onPressed: failed ? vm.retry : vm.download,
                     style: OutlinedButton.styleFrom(
+                      splashFactory: NoSplash.splashFactory,
+                      enableFeedback: false,
+                      overlayColor: Colors.transparent,
                       minimumSize: const Size(0, 52),
                       padding: const EdgeInsets.symmetric(horizontal: 24),
                       side: BorderSide(color: colors.accent),
@@ -314,7 +325,7 @@ class BackingSheet extends StatelessWidget {
                 body,
                 Align(
                   alignment: Alignment.centerRight,
-                  child: TextButton(onPressed: onClose, child: Text('Zamknij', style: _ui(context, size: 15, weight: FontWeight.w600))),
+                  child: TextButton(style: quietButton, onPressed: onClose, child: Text('Zamknij', style: _ui(context, size: 15, weight: FontWeight.w600))),
                 ),
               ]),
             );

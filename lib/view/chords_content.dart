@@ -162,7 +162,8 @@ class _Tab extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       onTap: onTap,
-      child: InkResponse(
+      child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
@@ -242,7 +243,7 @@ class _ChordsContentState extends State<ChordsContent> {
             Text('Nie udało się wczytać akordów', style: TextStyle(fontFamily: AppFonts.serif, fontSize: 22, height: 1.2, color: Theme.of(context).colorScheme.onSurface), textAlign: TextAlign.center),
             const SizedBox(height: 8),
             Text('Sprawdź połączenie z internetem.', style: ui, textAlign: TextAlign.center),
-            TextButton(onPressed: _retry, child: Text('Spróbuj ponownie', style: TextStyle(fontFamily: AppFonts.ui, fontSize: 15, fontWeight: FontWeight.w600, color: colors.accent))),
+            TextButton(style: quietButton, onPressed: _retry, child: Text('Spróbuj ponownie', style: TextStyle(fontFamily: AppFonts.ui, fontSize: 15, fontWeight: FontWeight.w600, color: colors.accent))),
           ]),
         ),
       );
