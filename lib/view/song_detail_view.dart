@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:spiewnik/data/remote_content.dart';
+import 'package:spiewnik/view/chords_content.dart';
 import 'package:spiewnik/model/font_size_model.dart';
 import 'package:spiewnik/model/song_model.dart';
 import 'package:spiewnik/view/add_to_playlist_sheet.dart';
@@ -13,7 +16,6 @@ import 'package:spiewnik/view/screen_wake_lock.dart';
 import 'package:spiewnik/view/settings_view.dart';
 import 'package:spiewnik/view/widgets/go_to_song_dialog.dart';
 import 'package:spiewnik/view/widgets/song_bottom_bar.dart';
-import 'package:spiewnik/view/widgets/song_content.dart';
 import 'package:spiewnik/view/widgets/song_options_sheet.dart';
 
 /// Songs of a list, when a song is opened from it: the pages follow the order of the list.
@@ -82,6 +84,12 @@ class _Page {
 class SongDetailViewState extends State<SongDetailView> {
   late final PageController _pageController;
 
+  static const String _modeKey = 'songViewChords';
+
+  /// „Akordy” was the last tab picked; it applies to every song that has chords.
+  bool _chordsMode = false;
+  RemoteContent? _remote;
+
   /// Position of the shown song: in [SongViewModel.allSongsNotifier], which lists songs by number, or on the list.
   late int _index;
 
@@ -118,6 +126,27 @@ class SongDetailViewState extends State<SongDetailView> {
     ScreenWakeLock.acquire();
     _index = _list == null ? _indexOfNumber(_songs, widget.song!.number) : widget.initialIndex;
     _pageController = PageController(initialPage: _index);
+    SharedPreferences.getInstance().then((prefs) {
+      if (mounted && prefs.getBool(_modeKey) == true) {
+        setState(() => _chordsMode = true);
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Absent when the app could not set up the cache: then there are simply no chords.
+    try {
+      _remote = Provider.of<RemoteContent?>(context, listen: false);
+    } on ProviderNotFoundException {
+      _remote = null;
+    }
+  }
+
+  void _setChordsMode(bool value) {
+    setState(() => _chordsMode = value);
+    SharedPreferences.getInstance().then((prefs) => prefs.setBool(_modeKey, value));
   }
 
   @override
@@ -209,9 +238,13 @@ class SongDetailViewState extends State<SongDetailView> {
               return _PageEdge(
                 controller: _pageController,
                 index: index,
-                child: SongContent(
+                child: SongPageBody(
                   key: ValueKey(index),
                   content: page.content,
+                  number: page.song?.number,
+                  remote: _remote,
+                  chordsMode: _chordsMode,
+                  onModeChanged: _setChordsMode,
                 ),
               );
             },
