@@ -7,6 +7,7 @@ import 'package:spiewnik/data/remote_content.dart';
 import 'package:spiewnik/model/app_settings_model.dart';
 import 'package:spiewnik/model/manifest.dart';
 import 'package:spiewnik/view/chords_content.dart';
+import 'package:spiewnik/view/widgets/backing_bar.dart';
 import 'package:spiewnik/view/widgets/chords_dock.dart';
 import 'package:spiewnik/model/font_size_model.dart';
 import 'package:spiewnik/model/song_model.dart';
@@ -169,6 +170,13 @@ class SongDetailViewState extends State<SongDetailView> {
     await (v == 0 ? prefs.remove(key) : prefs.setInt(key, v));
   }
 
+  /// Number of the shown song when it has a backing track in the manifest.
+  int? get _backingNumber {
+    final number = _page.song?.number;
+    final remote = _remote;
+    return number != null && remote != null && remote.manifest.value.hasAudio(Manifest.idFor(number)) ? number : null;
+  }
+
   bool get _showDock {
     final number = _page.song?.number;
     final remote = _remote;
@@ -314,6 +322,8 @@ class SongDetailViewState extends State<SongDetailView> {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  if (_backingNumber != null)
+                    BackingBar(key: ValueKey('backing$_backingNumber'), number: _backingNumber!, remote: _remote!),
                   if (_showDock)
                     ChordsDock(
                       transpose: _transpose,

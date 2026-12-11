@@ -51,17 +51,11 @@ void main() {
       );
 
   group('top row', () {
-    testWidgets('tabs only with chords, backing only with audio, nothing without both', (tester) async {
+    testWidgets('tabs only with chords; nothing at all without them', (tester) async {
       final remote = FakeRemote(chordsText: '[a]x', dir: tmp);
       await tester.pumpWidget(host(page(remote, 7)));
       await settle(tester);
       expect(find.text('Akordy'), findsOneWidget);
-      expect(find.textContaining('Podkład'), findsNothing);
-
-      await tester.pumpWidget(host(page(remote, 14)));
-      await settle(tester);
-      expect(find.text('Akordy'), findsOneWidget);
-      expect(find.text('Podkład 2,8 MB'), findsOneWidget);
 
       await tester.pumpWidget(host(page(remote, 8)));
       await settle(tester);
@@ -69,13 +63,12 @@ void main() {
       expect(find.text('Tekst pieśni'), findsOneWidget);
     });
 
-    testWidgets('chords switched off in settings: no tabs, the backing track stays', (tester) async {
+    testWidgets('chords switched off in settings: no tabs', (tester) async {
       await settings.setChordsEnabled(false);
       final remote = FakeRemote(chordsText: '[a]x', dir: tmp);
       await tester.pumpWidget(host(page(remote, 14, chords: true)));
       await settle(tester);
       expect(find.text('Akordy'), findsNothing);
-      expect(find.text('Podkład 2,8 MB'), findsOneWidget);
       expect(find.text('Tekst pieśni'), findsOneWidget);
       expect((await SharedPreferences.getInstance()).getBool('chordsEnabled'), isFalse);
     });

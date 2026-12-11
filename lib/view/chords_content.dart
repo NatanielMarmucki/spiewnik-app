@@ -10,13 +10,12 @@ import 'package:spiewnik/model/manifest.dart';
 import 'package:spiewnik/theme/app_colors.dart';
 import 'package:spiewnik/theme/app_text_theme.dart';
 import 'package:spiewnik/theme/song_text_scale.dart';
-import 'package:spiewnik/view/widgets/backing_button.dart';
+import 'package:spiewnik/view/widgets/backing_bar.dart';
 import 'package:spiewnik/view/widgets/song_content.dart';
-import 'package:spiewnik/viewmodel/backing_viewmodel.dart';
 
-/// A page of a song. With chords or a backing track in the manifest there is one row above the text (the
-/// „Tekst | Akordy” tabs on the left, the backing track on the right); otherwise it is just [SongContent].
-/// The tone and size dock of the chords view lives in the screen's bottom bar (see [ChordsDock]).
+/// A page of a song. With chords switched on and in the manifest there is one row above the text, the
+/// „Tekst | Akordy” tabs; otherwise it is just [SongContent]. The tone dock and the backing track player live in
+/// the screen's bottom bar (see [ChordsDock], [BackingBar]).
 /// Without [remote] (tests, a failed setup) it is just [SongContent].
 class SongPageBody extends StatefulWidget {
   final String content;
@@ -45,14 +44,6 @@ class SongPageBody extends StatefulWidget {
 }
 
 class _SongPageBodyState extends State<SongPageBody> {
-  BackingViewModel? _backing;
-
-  @override
-  void dispose() {
-    _backing?.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final remote = widget.remote;
@@ -64,24 +55,15 @@ class _SongPageBodyState extends State<SongPageBody> {
     return ValueListenableBuilder<Manifest>(
       valueListenable: remote.manifest,
       builder: (context, manifest, _) {
-        final id = Manifest.idFor(number);
-        final hasChords = chordsEnabled && manifest.hasChords(id);
-        final hasAudio = manifest.hasAudio(id);
-        if (!hasChords && !hasAudio) {
+        final hasChords = chordsEnabled && manifest.hasChords(Manifest.idFor(number));
+        if (!hasChords) {
           return SongContent(content: widget.content);
         }
-        final backing = hasAudio ? (_backing ??= BackingViewModel(remote: remote, number: number)) : null;
         return Column(
           children: [
-            _TopRow(
-              showTabs: hasChords,
-              chordsMode: widget.chordsMode,
-              onModeChanged: widget.onModeChanged,
-              backing: backing,
-            ),
-            if (backing != null) BackingErrorBanner(viewModel: backing),
+            _TopRow(chordsMode: widget.chordsMode, onModeChanged: widget.onModeChanged),
             Expanded(
-              child: hasChords && widget.chordsMode
+              child: widget.chordsMode
                   ? ChordsContent(key: ValueKey('chords$number'), number: number, remote: remote, transpose: widget.transpose)
                   : SongContent(content: widget.content),
             ),
@@ -92,57 +74,29 @@ class _SongPageBodyState extends State<SongPageBody> {
   }
 }
 
-/// The only row above the text: min 48 dp, a hairline below it, and a 2 dp progress line on that edge.
+/// The only row above the text: the tabs, min 48 dp with a hairline below.
 class _TopRow extends StatelessWidget {
-  final bool showTabs;
   final bool chordsMode;
   final ValueChanged<bool> onModeChanged;
-  final BackingViewModel? backing;
 
-  const _TopRow({required this.showTabs, required this.chordsMode, required this.onModeChanged, required this.backing});
+  const _TopRow({required this.chordsMode, required this.onModeChanged});
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.appColors;
-    final row = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 48),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: SongTextScale.sideMargin - 6),
-        child: Row(
-          children: [
-            if (showTabs) ...[
+    return DecoratedBox(
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.appColors.line))),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48, minWidth: double.infinity),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: SongTextScale.sideMargin - 6),
+          child: Row(
+            children: [
               _Tab(label: 'Tekst', selected: !chordsMode, onTap: () => onModeChanged(false)),
               const SizedBox(width: 8),
               _Tab(label: 'Akordy', selected: chordsMode, onTap: () => onModeChanged(true)),
             ],
-            const Spacer(),
-            if (backing != null) BackingButton(viewModel: backing!),
-          ],
+          ),
         ),
-      ),
-    );
-    return DecoratedBox(
-      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: colors.line))),
-      child: Stack(
-        children: [
-          row,
-          if (backing != null)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: ListenableBuilder(
-                listenable: backing!,
-                builder: (context, _) => Align(
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: backing!.fraction,
-                    child: Container(height: 2, color: colors.accent),
-                  ),
-                ),
-              ),
-            ),
-        ],
       ),
     );
   }
