@@ -116,10 +116,10 @@ class _BackingButtonState extends State<BackingButton> {
                 label: vm.playing ? 'Wstrzymaj podkład' : 'Odtwórz podkład',
                 onTap: vm.togglePlay,
                 child: Container(
-                  width: 38,
-                  height: 38,
+                  width: 30,
+                  height: 30,
                   decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: colors.accent, width: 1.5)),
-                  child: Icon(vm.playing ? Icons.pause : Icons.play_arrow, size: 20, color: colors.accent),
+                  child: Icon(vm.playing ? Icons.pause : Icons.play_arrow, size: 17, color: colors.accent),
                 ),
               ),
               if (!compact)
