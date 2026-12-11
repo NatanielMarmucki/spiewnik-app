@@ -2,6 +2,14 @@
 
 Versions 1.1.0 and 1.2.1 were released before the project moved to Conventional Commits and have no changelog.
 
+## [12.2.0](https://github.com/NatanielMarmucki/spiewnik-app/compare/v12.1.0...v12.2.0) (2026-12-11)
+
+
+### Features
+
+* „Co nowego” for 12.2 (chords and backing tracks) ([#67](https://github.com/NatanielMarmucki/spiewnik-app/issues/67)) ([b4d790d](https://github.com/NatanielMarmucki/spiewnik-app/commit/b4d790deded85f8940a8b5db896fc203cf0a2a0f))
+* chords (ChordPro, transposition) and backing tracks from a remote manifest ([#65](https://github.com/NatanielMarmucki/spiewnik-app/issues/65)) ([45df65d](https://github.com/NatanielMarmucki/spiewnik-app/commit/45df65d95e69e5c6b6d499fbfceeb8e3f49c9f1e))
+
 ## [12.1.0](https://github.com/NatanielMarmucki/spiewnik-app/compare/v12.0.0...v12.1.0) (2026-09-28)
 
 
