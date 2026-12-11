@@ -2,6 +2,13 @@
 
 Versions 1.1.0 and 1.2.1 were released before the project moved to Conventional Commits and have no changelog.
 
+## [12.2.1](https://github.com/NatanielMarmucki/spiewnik-app/compare/v12.2.0...v12.2.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **settings:** Kontakt and O mnie point to spiewnik.marmucki.dev ([#68](https://github.com/NatanielMarmucki/spiewnik-app/issues/68)) ([20003a0](https://github.com/NatanielMarmucki/spiewnik-app/commit/20003a03256f1b4af91da1d0c1c88504067fc6da))
+
 ## [12.2.0](https://github.com/NatanielMarmucki/spiewnik-app/compare/v12.1.0...v12.2.0) (2026-12-11)
 
 
