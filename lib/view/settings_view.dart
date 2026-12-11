@@ -41,12 +41,12 @@ class SettingsView extends StatelessWidget {
               SettingsRow(
                 icon: Icons.sms,
                 label: 'Kontakt',
-                onTap: () => _openPage(context, settingsViewModel, 'https://spiewnik.odoo.com/contactus'),
+                onTap: () => _openPage(context, settingsViewModel, 'https://spiewnik.marmucki.dev/#kontakt'),
               ),
               SettingsRow(
                 icon: Icons.person,
                 label: 'O mnie',
-                onTap: () => _openPage(context, settingsViewModel, 'https://spiewnik.odoo.com/about-us'),
+                onTap: () => _openPage(context, settingsViewModel, 'https://spiewnik.marmucki.dev/'),
               ),
               SettingsRow(
                 icon: Icons.favorite_border,
