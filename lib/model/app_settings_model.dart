@@ -23,7 +23,7 @@ class AppSettingsModel with ChangeNotifier {
   ThemeMode _themeMode = defaultThemeMode;
   bool _keepScreenOn = defaultKeepScreenOn;
   bool _chordsEnabled = false;
-  bool _backingEnabled = false;
+  bool _backingEnabled = true;
 
   /// Completes when the settings are loaded. Useful in tests.
   late final Future<void> loaded;
@@ -34,7 +34,7 @@ class AppSettingsModel with ChangeNotifier {
   /// The „Akordy” tab and the tone dock on song screens; off until the user turns it on.
   bool get chordsEnabled => _chordsEnabled;
 
-  /// The backing track player on song screens; off until the user turns it on.
+  /// The backing track player on song screens; on unless the user turns it off.
   bool get backingEnabled => _backingEnabled;
 
   AppSettingsModel() {
@@ -46,7 +46,7 @@ class AppSettingsModel with ChangeNotifier {
     _themeMode = _themeModeFromName(prefs.getString(themeModeKey));
     _keepScreenOn = prefs.getBool(keepScreenOnKey) ?? defaultKeepScreenOn;
     _chordsEnabled = prefs.getBool(chordsEnabledKey) ?? false;
-    _backingEnabled = prefs.getBool(backingEnabledKey) ?? false;
+    _backingEnabled = prefs.getBool(backingEnabledKey) ?? true;
     ScreenWakeLock.enabled = _keepScreenOn;
     notifyListeners();
   }

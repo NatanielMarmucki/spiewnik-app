@@ -157,14 +157,14 @@ void main() {
   });
 
   group('backing tracks', () {
-    testWidgets('are off by default; the switch turns them on and saves it', (tester) async {
+    testWidgets('are on by default; the switch turns them off and saves it', (tester) async {
       await pumpSettings(tester);
-      expect(appSettings.backingEnabled, isFalse);
+      expect(appSettings.backingEnabled, isTrue);
 
       await tapVisible(tester, find.byType(Switch).last);
 
-      expect(appSettings.backingEnabled, isTrue);
-      expect((await SharedPreferences.getInstance()).getBool(AppSettingsModel.backingEnabledKey), isTrue);
+      expect(appSettings.backingEnabled, isFalse);
+      expect((await SharedPreferences.getInstance()).getBool(AppSettingsModel.backingEnabledKey), isFalse);
     });
   });
 
