@@ -55,7 +55,7 @@ UI po polsku; kod, komentarze, commity i opisy PR po angielsku.
 - `test/fixtures/*.sqlite*` — prawdziwe bazy z iOS, tylko do odczytu. Dane syntetyczne twórz na kopiach
   (`CoreDataFixtures.copyTo` + `changeCopy`) i oznaczaj komentarzem `SYNTHETIC DATA`. Puste `-wal` i `-shm` są celowe.
 - Klucze SharedPreferences (`whatsNewShown`, `mySongsShowLists`, `playlistReorderHintSeen`, `fontSize`, `lineHeight`, `launch_count`, `last_run_app_version`, `songs_data_version`,
-  `coreDataMigration*`, `legacySettingsMigrationDone`, `postMigrationWelcomeShown`, `songViewChords`, `chordsEnabled`, `chordTranspose.<XXXX>`) — są na urządzeniach użytkowników.
+  `coreDataMigration*`, `legacySettingsMigrationDone`, `postMigrationWelcomeShown`, `songViewChords`, `chordsEnabled`, `backingEnabled`, `chordTranspose.<XXXX>`) — są na urządzeniach użytkowników.
 - `assets/songs_data.json` — generowany przez `tools/song_merge/`, nie edytować ręcznie.
 - `android/key.properties` i `android/upload_certificate.pem` — nie otwierać, nie cytować.
 

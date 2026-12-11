@@ -174,7 +174,10 @@ class SongDetailViewState extends State<SongDetailView> {
   int? get _backingNumber {
     final number = _page.song?.number;
     final remote = _remote;
-    return number != null && remote != null && remote.manifest.value.hasAudio(Manifest.idFor(number)) ? number : null;
+    final enabled = _settings?.backingEnabled ?? false;
+    return enabled && number != null && remote != null && remote.manifest.value.hasAudio(Manifest.idFor(number))
+        ? number
+        : null;
   }
 
   bool get _showDock {

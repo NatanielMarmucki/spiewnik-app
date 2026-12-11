@@ -158,6 +158,12 @@ class _ReadingSection extends StatelessWidget {
           value: appSettings.chordsEnabled,
           onChanged: appSettings.setChordsEnabled,
         ),
+        SettingsSwitch(
+          label: 'Podkłady',
+          description: 'Przy pieśniach, które je mają, pojawia się odtwarzacz podkładu nad dolnym paskiem.',
+          value: appSettings.backingEnabled,
+          onChanged: appSettings.setBackingEnabled,
+        ),
       ],
     );
   }
