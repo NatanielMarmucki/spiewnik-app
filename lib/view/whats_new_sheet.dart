@@ -23,16 +23,16 @@ class WhatsNewSheet extends StatelessWidget {
   const WhatsNewSheet({super.key});
 
   static const String title = 'Co nowego w wersji ${WhatsNew.release}';
-  static const String lead = 'Do wybranych pieśni dodaliśmy akordy i podkłady.';
+  static const String lead = 'Do wybranych pieśni dodaliśmy nuty i nowe podkłady.';
   static const String closeLabel = 'Rozumiem';
 
   /// Change it together with [WhatsNew.release].
   static const List<WhatsNewItem> items = [
     (
       icon: Icons.music_note,
-      title: 'Akordy',
-      text: 'Przy pieśniach, które je mają, pojawia się zakładka „Akordy”: akordy stoją nad tekstem, a plusem '
-          'i minusem na dole zmienisz tonację. Włączysz je w Ustawieniach.',
+      title: 'Nuty',
+      text: 'Przy pieśniach, które je mają, obok serduszka jest nutka: dotknij jej, a zamiast tekstu zobaczysz nuty. Powiększysz je dwoma palcami, '
+          'a po obróceniu telefonu zobaczysz więcej taktów w linii. Nuty zastąpiły akordy.',
     ),
     (
       icon: Icons.play_circle_outline,
@@ -42,8 +42,8 @@ class WhatsNewSheet extends StatelessWidget {
     ),
     (
       icon: Icons.history,
-      title: 'Wcześniej, w wersji 12.1',
-      text: 'Filtr kategorii, listy pieśni pod nabożeństwo i próbę chóru oraz lepsze wyszukiwanie.',
+      title: 'Wcześniej, w wersjach 12.1 i 12.2',
+      text: 'Podkłady do pieśni, filtr kategorii, listy pieśni pod nabożeństwo i próbę chóru oraz lepsze wyszukiwanie.',
     ),
   ];
 

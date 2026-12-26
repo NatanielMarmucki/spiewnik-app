@@ -13,7 +13,7 @@ void main() {
 
   setUp(() {
     tmp = Directory.systemTemp.createTempSync('backing');
-    remote = FakeRemote(chordsText: null, dir: tmp);
+    remote = FakeRemote(svg: null, dir: tmp);
   });
   tearDown(() => tmp.deleteSync(recursive: true));
 

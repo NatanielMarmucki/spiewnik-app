@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:logger/logger.dart';
 import 'package:spiewnik/data/file_cache_service.dart';
 import 'package:spiewnik/data/manifest_repository.dart';
+import 'package:spiewnik/data/remote_content.dart';
 import 'package:spiewnik/model/manifest.dart';
 
 void main() {
@@ -62,12 +63,12 @@ void main() {
       await none.refresh();
       expect(none.manifest.value.audio, isEmpty);
 
-      files['/manifest.json'] = Uint8List.fromList('{"baseUrl":"b/","chords":{"0002":{"file":"c.cho","size":1}}}'.codeUnits);
+      files['/manifest.json'] = Uint8List.fromList('{"baseUrl":"b/","scores":{"0002":{"file":"s.svg","size":1}}}'.codeUnits);
       final r = repo();
       await r.refresh();
       files['/manifest.json'] = Uint8List.fromList('<html>login</html>'.codeUnits);
       await r.refresh();
-      expect(r.manifest.value.hasChords('0002'), isTrue);
+      expect(r.manifest.value.hasScore('0002'), isTrue);
     });
   });
 
@@ -109,13 +110,66 @@ void main() {
       expect(await cache.sizeOf('audio'), 0);
     });
 
-    test('a changed size of a chords file downloads it again under the same name', () async {
+    test('a changed size of a score downloads it again under the same name', () async {
       final cache = FileCacheService(Directory('${tmp.path}/cache'));
-      files['/chords/0001.cho'] = bytes(5);
-      await cache.download(url('/chords/0001.cho'), const Asset(file: 'chords/0001.cho', size: 5));
-      files['/chords/0001.cho'] = bytes(8);
-      final f = await cache.download(url('/chords/0001.cho'), const Asset(file: 'chords/0001.cho', size: 8));
+      files['/scores/0001-v2.svg'] = bytes(5);
+      await cache.download(url('/scores/0001-v2.svg'), const Asset(file: 'scores/0001-v2.svg', size: 5));
+      files['/scores/0001-v2.svg'] = bytes(8);
+      final f = await cache.download(url('/scores/0001-v2.svg'), const Asset(file: 'scores/0001-v2.svg', size: 8));
       expect(await f.length(), 8);
+    });
+  });
+
+  group('RemoteContent.score', () {
+    late RemoteContent remote;
+    void manifest(Map<String, Object> sections) => remote.manifestRepository.manifest.value =
+        Manifest.fromJson({'baseUrl': url('/'), ...sections});
+    Map<String, Object> entry(String file, int size) => {
+          '0001': {'file': file, 'size': size}
+        };
+
+    setUp(() {
+      remote = RemoteContent(
+        manifestRepository: ManifestRepository(storage: File('${tmp.path}/m.json'), logger: Logger(level: Level.off)),
+        cache: FileCacheService(Directory('${tmp.path}/cache')),
+        logger: Logger(level: Level.off),
+      );
+      files['/scores/0001-v2.svg'] = Uint8List.fromList('wide'.codeUnits);
+      files['/scores-phone/0001-v2.svg'] = Uint8List.fromList('narrow'.codeUnits);
+    });
+
+    test('a narrow screen gets the phone layout, or the wide one when there is none', () async {
+      manifest({'scores': entry('scores/0001-v2.svg', 4), 'scoresPhone': entry('scores-phone/0001-v2.svg', 6)});
+      expect(await remote.score(1, narrow: true), 'narrow');
+      expect(await remote.score(1, narrow: false), 'wide');
+
+      manifest({'scores': entry('scores/0001-v2.svg', 4)});
+      expect(await remote.score(1, narrow: true), 'wide');
+      expect(await remote.score(2, narrow: true), isNull);
+    });
+
+    test('works offline once downloaded', () async {
+      manifest({'scores': entry('scores/0001-v2.svg', 4)});
+      await remote.score(1, narrow: false);
+      files.clear();
+      expect(await remote.score(1, narrow: false), 'wide');
+    });
+  });
+
+  group('Manifest', () {
+    test('tolerates garbage', () {
+      expect(Manifest.fromJson('x').audio, isEmpty);
+      final m = Manifest.fromJson({
+        'baseUrl': 'https://x/',
+        'audio': {'0014': {'file': 'audio/0014-v1.mp3', 'size': 5}, 'bad': 3},
+        'scores': 'oops',
+        'chords': {'0014': {'file': 'chords/0014.cho', 'size': 5}},
+      });
+      expect(m.hasAudio('0014'), isTrue);
+      expect(m.audioUrl('0014'), 'https://x/audio/0014-v1.mp3');
+      expect(m.hasScore('0014'), isFalse);
+      expect(Manifest.idFor(1), '0001');
+      expect(Manifest.idFor(1604), '1604');
     });
   });
 }

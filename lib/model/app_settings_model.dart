@@ -14,7 +14,7 @@ import 'package:spiewnik/view/screen_wake_lock.dart';
 class AppSettingsModel with ChangeNotifier {
   static const String themeModeKey = 'themeMode';
   static const String keepScreenOnKey = 'keepScreenOn';
-  static const String chordsEnabledKey = 'chordsEnabled';
+  static const String scoresEnabledKey = 'scoresEnabled';
   static const String backingEnabledKey = 'backingEnabled';
 
   static const ThemeMode defaultThemeMode = ThemeMode.system;
@@ -22,7 +22,7 @@ class AppSettingsModel with ChangeNotifier {
 
   ThemeMode _themeMode = defaultThemeMode;
   bool _keepScreenOn = defaultKeepScreenOn;
-  bool _chordsEnabled = false;
+  bool _scoresEnabled = true;
   bool _backingEnabled = true;
 
   /// Completes when the settings are loaded. Useful in tests.
@@ -31,8 +31,8 @@ class AppSettingsModel with ChangeNotifier {
   ThemeMode get themeMode => _themeMode;
   bool get keepScreenOn => _keepScreenOn;
 
-  /// The „Akordy” tab and the tone dock on song screens; off until the user turns it on.
-  bool get chordsEnabled => _chordsEnabled;
+  /// The note button (text or score) on song screens; on unless the user turns it off.
+  bool get scoresEnabled => _scoresEnabled;
 
   /// The backing track player on song screens; on unless the user turns it off.
   bool get backingEnabled => _backingEnabled;
@@ -45,7 +45,7 @@ class AppSettingsModel with ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     _themeMode = _themeModeFromName(prefs.getString(themeModeKey));
     _keepScreenOn = prefs.getBool(keepScreenOnKey) ?? defaultKeepScreenOn;
-    _chordsEnabled = prefs.getBool(chordsEnabledKey) ?? false;
+    _scoresEnabled = prefs.getBool(scoresEnabledKey) ?? true;
     _backingEnabled = prefs.getBool(backingEnabledKey) ?? true;
     ScreenWakeLock.enabled = _keepScreenOn;
     notifyListeners();
@@ -58,11 +58,11 @@ class AppSettingsModel with ChangeNotifier {
     await prefs.setBool(backingEnabledKey, value);
   }
 
-  Future<void> setChordsEnabled(bool value) async {
-    _chordsEnabled = value;
+  Future<void> setScoresEnabled(bool value) async {
+    _scoresEnabled = value;
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(chordsEnabledKey, value);
+    await prefs.setBool(scoresEnabledKey, value);
   }
 
   Future<void> setThemeMode(ThemeMode mode) async {

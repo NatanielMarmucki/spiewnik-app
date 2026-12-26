@@ -145,7 +145,7 @@ void main() async {
   unawaited(ReviewService(logger: logger).onLaunch());
 }
 
-/// The manifest is read from disk here (fast) and refreshed in the background; without it the app has no chords
+/// The manifest is read from disk here (fast) and refreshed in the background; without it the app has no scores
 /// and no audio but works as before.
 Future<RemoteContent?> _setUpRemoteContent() async {
   try {

@@ -38,14 +38,17 @@ class FakePlayer implements AudioPlayback {
   Future<void> dispose() async => _playing.close();
 }
 
-/// Song 7 has chords, 14 has audio (2 804 505 bytes) and chords, 8 has nothing. [chordsText] null = chords fail.
+/// Song 7 has a score, 14 has audio (2 804 505 bytes) and a score, 8 has nothing. [svg] null = the score fails.
 class FakeRemote extends RemoteContent {
-  final String? chordsText;
+  final String? svg;
+
+  /// The layouts asked for, in order.
+  final List<bool> narrowAsked = [];
   final FakePlayer player;
 
-  factory FakeRemote({String? chordsText, required Directory dir}) => FakeRemote._(chordsText, dir, FakePlayer());
+  factory FakeRemote({String? svg, required Directory dir}) => FakeRemote._(svg, dir, FakePlayer());
 
-  FakeRemote._(this.chordsText, Directory dir, this.player)
+  FakeRemote._(this.svg, Directory dir, this.player)
       : super(
           manifestRepository: ManifestRepository(storage: File('${dir.path}/m.json'), logger: Logger(level: Level.off)),
           cache: FileCacheService(Directory('${dir.path}/remote')),
@@ -55,14 +58,17 @@ class FakeRemote extends RemoteContent {
     manifestRepository.manifest.value = Manifest.fromJson({
       // Nothing listens here, so downloads fail fast.
       'baseUrl': 'http://127.0.0.1:1/',
-      'chords': {
-        '0007': {'file': 'chords/0007.cho', 'size': 1},
-        '0014': {'file': 'chords/0014.cho', 'size': 1},
+      'scores': {
+        '0007': {'file': 'scores/0007-v1.svg', 'size': 1},
+        '0014': {'file': 'scores/0014-v1.svg', 'size': 1},
       },
       'audio': {'0014': {'file': 'audio/0014-v1.mp3', 'size': 2804505}},
     });
   }
 
   @override
-  Future<String?> chords(int number) async => chordsText;
+  Future<String?> score(int number, {required bool narrow}) async {
+    narrowAsked.add(narrow);
+    return svg;
+  }
 }

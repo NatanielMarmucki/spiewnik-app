@@ -6,9 +6,8 @@ import 'package:share_plus/share_plus.dart';
 import 'package:spiewnik/data/remote_content.dart';
 import 'package:spiewnik/model/app_settings_model.dart';
 import 'package:spiewnik/model/manifest.dart';
-import 'package:spiewnik/view/chords_content.dart';
+import 'package:spiewnik/view/score_content.dart';
 import 'package:spiewnik/view/widgets/backing_bar.dart';
-import 'package:spiewnik/view/widgets/chords_dock.dart';
 import 'package:spiewnik/model/font_size_model.dart';
 import 'package:spiewnik/model/song_model.dart';
 import 'package:spiewnik/view/add_to_playlist_sheet.dart';
@@ -88,15 +87,15 @@ class _Page {
 class SongDetailViewState extends State<SongDetailView> {
   late final PageController _pageController;
 
-  static const String _modeKey = 'songViewChords';
+  static const String _modeKey = 'songViewScore';
 
-  /// „Akordy” was the last tab picked; it applies to every song that has chords.
-  bool _chordsMode = false;
+  /// The score was the last thing picked; it applies to every song that has one.
+  bool _scoreMode = false;
   RemoteContent? _remote;
   AppSettingsModel? _settings;
 
-  /// Transposition of the shown song in semitones, kept per song (`chordTranspose.<XXXX>`).
-  int _transpose = 0;
+  /// The score is zoomed in, so a swipe moves it instead of turning the page.
+  bool _scoreZoomed = false;
 
   /// Position of the shown song: in [SongViewModel.allSongsNotifier], which lists songs by number, or on the list.
   late int _index;
@@ -136,38 +135,9 @@ class SongDetailViewState extends State<SongDetailView> {
     _pageController = PageController(initialPage: _index);
     SharedPreferences.getInstance().then((prefs) {
       if (mounted && prefs.getBool(_modeKey) == true) {
-        setState(() => _chordsMode = true);
+        setState(() => _scoreMode = true);
       }
     });
-    _loadTranspose();
-  }
-
-  String? get _transposeKey {
-    final number = _page.song?.number;
-    return number == null ? null : 'chordTranspose.${Manifest.idFor(number)}';
-  }
-
-  Future<void> _loadTranspose() async {
-    final key = _transposeKey;
-    if (key == null) {
-      return;
-    }
-    final saved = (await SharedPreferences.getInstance()).getInt(key) ?? 0;
-    // The page may have been turned meanwhile.
-    if (mounted && key == _transposeKey) {
-      setState(() => _transpose = saved.clamp(-11, 11));
-    }
-  }
-
-  Future<void> _setTranspose(int value) async {
-    final key = _transposeKey;
-    if (key == null) {
-      return;
-    }
-    final v = value.clamp(-11, 11);
-    setState(() => _transpose = v);
-    final prefs = await SharedPreferences.getInstance();
-    await (v == 0 ? prefs.remove(key) : prefs.setInt(key, v));
   }
 
   /// Number of the shown song when it has a backing track in the manifest.
@@ -180,20 +150,23 @@ class SongDetailViewState extends State<SongDetailView> {
         : null;
   }
 
-  bool get _showDock {
-    final number = _page.song?.number;
+  /// Null when song [number] has no score in the manifest or scores are switched off.
+  ({int number, RemoteContent remote})? _scoreOf(int? number) {
     final remote = _remote;
-    return _chordsMode &&
-        (_settings?.chordsEnabled ?? false) &&
-        number != null &&
-        remote != null &&
-        remote.manifest.value.hasChords(Manifest.idFor(number));
+    final enabled = _settings?.scoresEnabled ?? false;
+    return enabled && number != null && remote != null && remote.manifest.value.hasScore(Manifest.idFor(number))
+        ? (number: number, remote: remote)
+        : null;
   }
+
+  /// The manifest is refreshed and the settings change while a song is open.
+  Listenable get _remoteAndSettings =>
+      Listenable.merge([if (_remote != null) _remote!.manifest, if (_settings != null) _settings!]);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Absent when the app could not set up the cache: then there are simply no chords.
+    // Absent when the app could not set up the cache: then there are simply no scores.
     try {
       _remote = Provider.of<RemoteContent?>(context, listen: false);
     } on ProviderNotFoundException {
@@ -206,8 +179,11 @@ class SongDetailViewState extends State<SongDetailView> {
     }
   }
 
-  void _setChordsMode(bool value) {
-    setState(() => _chordsMode = value);
+  void _setScoreMode(bool value) {
+    setState(() {
+      _scoreMode = value;
+      _scoreZoomed = false;
+    });
     SharedPreferences.getInstance().then((prefs) => prefs.setBool(_modeKey, value));
   }
 
@@ -280,6 +256,13 @@ class SongDetailViewState extends State<SongDetailView> {
                     color: song.favorite ? context.appColors.favorite : null,
                   ),
                 ),
+              if (song != null)
+                ListenableBuilder(
+                  listenable: _remoteAndSettings,
+                  builder: (context, _) => _scoreOf(song.number) == null
+                      ? const SizedBox.shrink()
+                      : ScoreButton(active: _scoreMode, onPressed: () => _setScoreMode(!_scoreMode)),
+                ),
               IconButton(
                 key: _optionsButtonKey,
                 tooltip: 'Opcje pieśni',
@@ -292,49 +275,40 @@ class SongDetailViewState extends State<SongDetailView> {
           // The builder keeps only the shown page alive (two while dragging), not 2000.
           body: PageView.builder(
             controller: _pageController,
-            physics: const _PageTurnPhysics(),
+            physics: _scoreZoomed ? const NeverScrollableScrollPhysics() : const _PageTurnPhysics(),
             itemCount: _count,
             onPageChanged: (index) {
               setState(() {
                 _index = index;
-                _transpose = 0;
+                _scoreZoomed = false;
               });
-              _loadTranspose();
             },
             itemBuilder: (context, index) {
               final page = _pageAt(songs, index);
               return _PageEdge(
                 controller: _pageController,
                 index: index,
-                child: SongPageBody(
-                  key: ValueKey(index),
-                  content: page.content,
-                  number: page.song?.number,
-                  remote: _remote,
-                  chordsMode: _chordsMode,
-                  transpose: _transpose,
-                  onModeChanged: _setChordsMode,
+                child: ListenableBuilder(
+                  listenable: _remoteAndSettings,
+                  builder: (context, _) => SongPageBody(
+                    key: ValueKey(index),
+                    content: page.content,
+                    score: _scoreOf(page.song?.number),
+                    showScore: _scoreMode,
+                    onZoomChanged: (zoomed) => setState(() => _scoreZoomed = zoomed),
+                  ),
                 ),
               );
             },
           ),
           bottomNavigationBar: ListenableBuilder(
-            listenable: Listenable.merge([if (_remote != null) _remote!.manifest, if (_settings != null) _settings!]),
+            listenable: _remoteAndSettings,
             builder: (context, _) {
-              final fontSize = context.watch<FontSizeModel>();
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (_backingNumber != null)
                     BackingBar(key: ValueKey('backing$_backingNumber'), number: _backingNumber!, remote: _remote!),
-                  if (_showDock)
-                    ChordsDock(
-                      transpose: _transpose,
-                      onTranspose: (d) => _setTranspose(_transpose + d),
-                      onReset: () => _setTranspose(0),
-                      onSmaller: () => fontSize.setFontSize(fontSize.fontSize - 1),
-                      onLarger: () => fontSize.setFontSize(fontSize.fontSize + 1),
-                    ),
                   list == null
               ? SongBottomBar(
                   previousNumber: _index > 0 ? songs[_index - 1].number : null,
