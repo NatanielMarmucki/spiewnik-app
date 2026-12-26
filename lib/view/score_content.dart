@@ -59,7 +59,7 @@ class ScoreButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.appColors;
     return IconButton(
-      tooltip: active ? 'Pokaż tekst' : 'Pokaż nuty',
+      tooltip: active ? 'Pokaż tekst' : 'Pokaż nuty lub akordy',
       onPressed: onPressed,
       // The circle is smaller than the button, which keeps its 48 dp for the finger.
       icon: Container(
@@ -155,7 +155,7 @@ class _ScoreContentState extends State<ScoreContent> {
             width: constraints.maxWidth,
             colorMapper: ScoreColorMapper.of(context),
             // The words are drawn as shapes; a screen reader gets them from the text.
-            semanticsLabel: 'Nuty pieśni. Słowa przeczytasz po przełączeniu na tekst',
+            semanticsLabel: 'Nuty lub akordy pieśni. Słowa przeczytasz po przełączeniu na tekst',
             placeholderBuilder: (_) => SizedBox(width: constraints.maxWidth, child: const _ScoreSkeleton()),
             errorBuilder: (context, error, stackTrace) => SizedBox(width: constraints.maxWidth, child: _ScoreError(onRetry: _retry)),
           ),
@@ -201,7 +201,7 @@ class _ScoreError extends StatelessWidget {
             Icon(Icons.music_off_outlined, size: 32, color: colors.indexDots),
             const SizedBox(height: 12),
             Text(
-              'Nie udało się wczytać nut',
+              'Nie udało się wczytać nut lub akordów',
               style: TextStyle(
                 fontFamily: AppFonts.serif,
                 fontSize: 22,
