@@ -295,9 +295,13 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         child: Scaffold(
           appBar: selection == null ? _appBar() : _selectionAppBar(selection.length),
-          body: IndexedStack(
-            index: _selectedIndex,
-            children: _buildScreens(),
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: IndexedStack(
+              index: _selectedIndex,
+              children: _buildScreens(),
+            ),
           ),
           bottomNavigationBar: selection == null
               ? AppNavigationBar(

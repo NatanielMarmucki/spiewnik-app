@@ -13,6 +13,7 @@ import 'package:spiewnik/data/remote_content.dart';
 import 'package:spiewnik/model/song_model.dart';
 import 'package:spiewnik/theme/app_colors.dart';
 import 'package:spiewnik/theme/score_colors.dart';
+import 'package:spiewnik/view/widgets/song_content.dart';
 import 'package:spiewnik/viewmodel/song_viewmodel.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -110,6 +111,25 @@ void main() {
       expect(find.byType(ScoreButton), findsNothing);
       expect(find.byType(SvgPicture), findsNothing);
     });
+  });
+
+  testWidgets('held sideways, the text, the score and the player keep clear of the camera cutout', (tester) async {
+    addTearDown(tester.view.reset);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(844, 390);
+    tester.view.padding = const FakeViewPadding(left: 59, right: 59);
+    await openSong(tester, 14);
+    void clear(Finder finder) {
+      final rect = tester.getRect(finder);
+      expect(rect.left, greaterThanOrEqualTo(59), reason: '$finder');
+      expect(rect.right, lessThanOrEqualTo(844 - 59), reason: '$finder');
+    }
+
+    clear(find.byType(SongContent));
+    clear(find.byIcon(Icons.download_outlined));
+    await tester.tap(find.byTooltip('Pokaż nuty'));
+    await settle(tester);
+    clear(find.byType(SvgPicture));
   });
 
   group('score view', () {

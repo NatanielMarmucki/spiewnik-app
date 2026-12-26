@@ -115,77 +115,81 @@ class _PlaylistSongPickerViewState extends State<PlaylistSongPickerView> {
         titleSpacing: 0,
         title: Text('Dodaj do „$name”', maxLines: 1, overflow: TextOverflow.ellipsis),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16.0, 4.0, 8.0, 8.0),
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    autofocus: true,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                    decoration: InputDecoration(
-                      hintText: 'Numer, tytuł albo słowa',
-                      isDense: true,
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-                      prefixIcon: Icon(Icons.search, size: 15.0, color: appColors.textSecondary),
-                      prefixIconConstraints: const BoxConstraints(minWidth: 44.0, minHeight: 44.0),
-                    ),
-                    onChanged: (value) => setState(() {
-                      _query = value;
-                      _search.searchText = value.trim();
-                    }),
-                  ),
-                ),
-                if (_search.categories.categories.isNotEmpty) ...[
-                  const SizedBox(width: 4.0),
-                  CategoryFilterButton(selectedCount: _search.subcategoryFilter.length, onPressed: _openFilter),
-                ],
-              ],
-            ),
-          ),
-          if (_search.subcategoryFilter.isNotEmpty)
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 4.0),
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16.0, 4.0, 8.0, 8.0),
               child: Row(
                 children: [
-                  for (final subcategory in _search.categories.subcategories)
-                    if (_search.subcategoryFilter.contains(subcategory.id))
-                      Padding(
-                        padding: const EdgeInsets.only(right: 8.0),
-                        child: SubcategoryChip(
-                          label: subcategory.name,
-                          onRemove: () => setState(() => _search.removeFromSubcategoryFilter(subcategory.id)),
-                        ),
+                  Expanded(
+                    child: TextField(
+                      autofocus: true,
+                      style: Theme.of(context).textTheme.bodyMedium,
+                      decoration: InputDecoration(
+                        hintText: 'Numer, tytuł albo słowa',
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                        prefixIcon: Icon(Icons.search, size: 15.0, color: appColors.textSecondary),
+                        prefixIconConstraints: const BoxConstraints(minWidth: 44.0, minHeight: 44.0),
                       ),
+                      onChanged: (value) => setState(() {
+                        _query = value;
+                        _search.searchText = value.trim();
+                      }),
+                    ),
+                  ),
+                  if (_search.categories.categories.isNotEmpty) ...[
+                    const SizedBox(width: 4.0),
+                    CategoryFilterButton(selectedCount: _search.subcategoryFilter.length, onPressed: _openFilter),
+                  ],
                 ],
               ),
             ),
-          Expanded(
-            child: ValueListenableBuilder<List<Song>>(
-              valueListenable: _search.filteredSongsNotifier,
-              builder: (context, songs, _) {
-                final rows = <Object>[
-                  if (mine.isNotEmpty) ...['Moje pieśni', ...mine, 'Śpiewnik'],
-                  ...songs,
-                ];
-                final cut = _search.matchCount > songs.length;
-                return ListView.builder(
-                  itemCount: rows.length + (cut ? 1 : 0),
-                  itemBuilder: (context, index) => switch (index == rows.length ? null : rows[index]) {
-                    null => SearchLimitNote(shown: songs.length, total: _search.matchCount),
-                    final String header => SectionHeader(label: header),
-                    final MySong song => _tile(PlaylistEntry.mine(song)),
-                    final Song song => _tile(PlaylistEntry.songbook(song), highlights: _search.titleMatches(song)),
-                    _ => const SizedBox.shrink(),
-                  },
-                );
-              },
+            if (_search.subcategoryFilter.isNotEmpty)
+              SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.fromLTRB(16.0, 0.0, 16.0, 4.0),
+                child: Row(
+                  children: [
+                    for (final subcategory in _search.categories.subcategories)
+                      if (_search.subcategoryFilter.contains(subcategory.id))
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8.0),
+                          child: SubcategoryChip(
+                            label: subcategory.name,
+                            onRemove: () => setState(() => _search.removeFromSubcategoryFilter(subcategory.id)),
+                          ),
+                        ),
+                  ],
+                ),
+              ),
+            Expanded(
+              child: ValueListenableBuilder<List<Song>>(
+                valueListenable: _search.filteredSongsNotifier,
+                builder: (context, songs, _) {
+                  final rows = <Object>[
+                    if (mine.isNotEmpty) ...['Moje pieśni', ...mine, 'Śpiewnik'],
+                    ...songs,
+                  ];
+                  final cut = _search.matchCount > songs.length;
+                  return ListView.builder(
+                    itemCount: rows.length + (cut ? 1 : 0),
+                    itemBuilder: (context, index) => switch (index == rows.length ? null : rows[index]) {
+                      null => SearchLimitNote(shown: songs.length, total: _search.matchCount),
+                      final String header => SectionHeader(label: header),
+                      final MySong song => _tile(PlaylistEntry.mine(song)),
+                      final Song song => _tile(PlaylistEntry.songbook(song), highlights: _search.titleMatches(song)),
+                      _ => const SizedBox.shrink(),
+                    },
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(

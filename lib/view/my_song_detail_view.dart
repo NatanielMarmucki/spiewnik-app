@@ -137,7 +137,11 @@ class MySongDetailViewState extends State<MySongDetailView> {
           ),
         ],
       ),
-      body: SongContent(content: widget.song.content),
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: SongContent(content: widget.song.content),
+      ),
     );
   }
 }

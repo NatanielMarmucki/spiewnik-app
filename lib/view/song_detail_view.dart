@@ -273,33 +273,37 @@ class SongDetailViewState extends State<SongDetailView> {
           ),
           // Only the text moves; the bars stay (docs/DESIGN-SYSTEM.md, section 5, "Moving between songs").
           // The builder keeps only the shown page alive (two while dragging), not 2000.
-          body: PageView.builder(
-            controller: _pageController,
-            physics: _scoreZoomed ? const NeverScrollableScrollPhysics() : const _PageTurnPhysics(),
-            itemCount: _count,
-            onPageChanged: (index) {
-              setState(() {
-                _index = index;
-                _scoreZoomed = false;
-              });
-            },
-            itemBuilder: (context, index) {
-              final page = _pageAt(songs, index);
-              return _PageEdge(
-                controller: _pageController,
-                index: index,
-                child: ListenableBuilder(
-                  listenable: _remoteAndSettings,
-                  builder: (context, _) => SongPageBody(
-                    key: ValueKey(index),
-                    content: page.content,
-                    score: _scoreOf(page.song?.number),
-                    showScore: _scoreMode,
-                    onZoomChanged: (zoomed) => setState(() => _scoreZoomed = zoomed),
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: PageView.builder(
+              controller: _pageController,
+              physics: _scoreZoomed ? const NeverScrollableScrollPhysics() : const _PageTurnPhysics(),
+              itemCount: _count,
+              onPageChanged: (index) {
+                setState(() {
+                  _index = index;
+                  _scoreZoomed = false;
+                });
+              },
+              itemBuilder: (context, index) {
+                final page = _pageAt(songs, index);
+                return _PageEdge(
+                  controller: _pageController,
+                  index: index,
+                  child: ListenableBuilder(
+                    listenable: _remoteAndSettings,
+                    builder: (context, _) => SongPageBody(
+                      key: ValueKey(index),
+                      content: page.content,
+                      score: _scoreOf(page.song?.number),
+                      showScore: _scoreMode,
+                      onZoomChanged: (zoomed) => setState(() => _scoreZoomed = zoomed),
+                    ),
                   ),
-                ),
-              );
-            },
+                );
+              },
+            ),
           ),
           bottomNavigationBar: ListenableBuilder(
             listenable: _remoteAndSettings,
