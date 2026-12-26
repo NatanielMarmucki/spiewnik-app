@@ -58,4 +58,47 @@ void main() {
     await settle(tester);
     expect(remote.player.calls, ['play', 'pause']);
   });
+
+  testWidgets('dragging the slider while playing moves the player once, on release', (tester) async {
+    stored();
+    await pump(tester);
+    await tester.tap(find.bySemanticsLabel('Odtwórz podkład'));
+    await settle(tester);
+    final slider = find.byType(Slider);
+    double value() => tester.widget<Slider>(slider).value;
+
+    final finger = await tester.startGesture(tester.getCenter(slider));
+    await tester.pump();
+    for (var i = 0; i < 5; i++) {
+      await finger.moveBy(const Offset(20, 0));
+      await tester.pump();
+    }
+    final held = value();
+    expect(held, greaterThan(45000));
+    // The track plays on, the thumb stays under the finger.
+    remote.player.positions.add(const Duration(seconds: 2));
+    await settle(tester);
+    expect(value(), held);
+    expect(remote.player.calls, ['play']);
+
+    await finger.up();
+    await tester.pump();
+    expect(value(), closeTo(held, 1));
+    expect(remote.player.calls, ['play', 'seek ${held ~/ 1000}']);
+    remote.player.positions.add(const Duration(seconds: 80));
+    await settle(tester);
+    expect(value(), 80000);
+  });
+
+  testWidgets('the player keeps clear of the camera cutout on both sides', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(844, 390)
+      ..padding = const FakeViewPadding(left: 62, right: 62, bottom: 21);
+    addTearDown(tester.view.reset);
+    stored();
+    await pump(tester);
+    expect(tester.getRect(find.bySemanticsLabel('Odtwórz podkład')).left, greaterThanOrEqualTo(62));
+    expect(tester.getRect(find.text('0:00 / 1:30')).right, lessThanOrEqualTo(844 - 62));
+  });
 }

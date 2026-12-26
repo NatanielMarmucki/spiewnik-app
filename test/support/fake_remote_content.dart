@@ -10,6 +10,7 @@ import 'package:spiewnik/model/manifest.dart';
 
 class FakePlayer implements AudioPlayback {
   final calls = <String>[];
+  final positions = StreamController<Duration>.broadcast();
   final _playing = StreamController<bool>.broadcast();
 
   @override
@@ -27,15 +28,18 @@ class FakePlayer implements AudioPlayback {
   }
 
   @override
-  Future<void> seek(Duration position) async => calls.add('seek');
+  Future<void> seek(Duration position) async => calls.add('seek ${position.inSeconds}');
   @override
-  Stream<Duration> get position => const Stream.empty();
+  Stream<Duration> get position => positions.stream;
   @override
   Stream<bool> get playing => _playing.stream;
   @override
   Stream<bool> get completed => const Stream.empty();
   @override
-  Future<void> dispose() async => _playing.close();
+  Future<void> dispose() async {
+    await positions.close();
+    await _playing.close();
+  }
 }
 
 /// Song 7 has a score, 14 has audio (2 804 505 bytes) and a score, 8 has nothing. [svg] null = the score fails.

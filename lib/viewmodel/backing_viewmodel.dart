@@ -143,7 +143,11 @@ class BackingViewModel extends ChangeNotifier {
     await (playing ? _player?.pause() : _player?.play());
   }
 
-  Future<void> seek(Duration to) async => _player?.seek(to);
+  Future<void> seek(Duration to) async {
+    position = to; // at once, so the thumb does not jump back before the player reports it
+    _notify();
+    await _player?.seek(to);
+  }
 
   /// „Ponów”: tries again whatever failed.
   Future<void> retry() async {

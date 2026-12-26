@@ -42,6 +42,9 @@ class BackingBar extends StatefulWidget {
 class _BackingBarState extends State<BackingBar> {
   late final BackingViewModel vm = BackingViewModel(remote: widget.remote, number: widget.number);
 
+  /// Where the thumb is while it is dragged; the player is moved once, on release.
+  double? _dragged;
+
   @override
   void dispose() {
     vm.dispose();
@@ -132,7 +135,8 @@ class _BackingBarState extends State<BackingBar> {
         ]);
       case BackingPhase.ready:
         final max = vm.duration.inMilliseconds.toDouble();
-        final value = vm.position.inMilliseconds.toDouble().clamp(0, max <= 0 ? 1 : max).toDouble();
+        final value = (_dragged ?? vm.position.inMilliseconds.toDouble()).clamp(0, max <= 0 ? 1 : max).toDouble();
+        final shown = Duration(milliseconds: value.round());
         return Row(children: [
           _Tap(
             label: vm.playing ? 'Wstrzymaj podkład' : 'Odtwórz podkład',
@@ -147,7 +151,7 @@ class _BackingBarState extends State<BackingBar> {
           Expanded(
             child: Semantics(
               label: 'Pozycja odtwarzania',
-              value: '${_time(vm.position)} z ${_time(vm.duration)}',
+              value: '${_time(shown)} z ${_time(vm.duration)}',
               child: SliderTheme(
                 data: SliderTheme.of(context).copyWith(
                   trackHeight: 3,
@@ -160,7 +164,11 @@ class _BackingBarState extends State<BackingBar> {
                 child: Slider(
                   value: value,
                   max: max <= 0 ? 1 : max,
-                  onChanged: max <= 0 ? null : (v) => vm.seek(Duration(milliseconds: v.round())),
+                  onChanged: max <= 0 ? null : (v) => setState(() => _dragged = v),
+                  onChangeEnd: (v) {
+                    vm.seek(Duration(milliseconds: v.round()));
+                    setState(() => _dragged = null);
+                  },
                 ),
               ),
             ),
@@ -168,7 +176,7 @@ class _BackingBarState extends State<BackingBar> {
           Padding(
             padding: const EdgeInsets.only(right: 6),
             child: Text(
-              compact ? _time(vm.position) : '${_time(vm.position)} / ${_time(vm.duration)}',
+              compact ? _time(shown) : '${_time(shown)} / ${_time(vm.duration)}',
               style: _ui(context, size: 13, color: colors.textSecondary),
             ),
           ),
