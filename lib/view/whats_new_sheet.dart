@@ -23,27 +23,26 @@ class WhatsNewSheet extends StatelessWidget {
   const WhatsNewSheet({super.key});
 
   static const String title = 'Co nowego w wersji ${WhatsNew.release}';
-  static const String lead = 'Do wybranych pieśni dodaliśmy nuty, akordy w nowej formie i nowe podkłady.';
+  static const String lead = 'Więcej do śpiewania i grania: nuty, akordy i nowe podkłady.';
   static const String closeLabel = 'Rozumiem';
 
   /// Change it together with [WhatsNew.release].
   static const List<WhatsNewItem> items = [
     (
       icon: Icons.music_note,
-      title: 'Nuty i akordy',
-      text: 'Przy pieśniach, które je mają, obok serduszka jest nutka. Dotknij jej, aby zobaczyć nuty, '
-          'a w pieśniach bez nut tekst z akordami. Powiększysz je dwoma palcami, a po obróceniu telefonu zmieści się więcej w linii.',
+      title: 'Nuty do ponad 380 pieśni',
+      text: 'Dotknij nutki obok serduszka, aby zobaczyć nuty zamiast tekstu. Powiększysz je dwoma palcami, '
+          'a po obróceniu telefonu w linii zmieści się więcej.',
+    ),
+    (
+      icon: Icons.lyrics_outlined,
+      title: 'Akordy w nowej formie',
+      text: 'W ponad 150 pieśniach, które nie mają nut, ta sama nutka otwiera tekst z akordami nad sylabami.',
     ),
     (
       icon: Icons.play_circle_outline,
-      title: 'Podkłady',
-      text: 'Pod tekstem jest odtwarzacz podkładu. Podkład pobiera się dopiero po dotknięciu, a potem działa '
-          'bez internetu. Pobrane podkłady usuniesz w Ustawieniach, tam też wyłączysz odtwarzacz.',
-    ),
-    (
-      icon: Icons.history,
-      title: 'Wcześniej, w wersjach 12.1 i 12.2',
-      text: 'Podkłady do pieśni, filtr kategorii, listy pieśni pod nabożeństwo i próbę chóru oraz lepsze wyszukiwanie.',
+      title: 'Prawie 300 nowych podkładów',
+      text: 'Podkład ma już ponad 530 pieśni. Odtwarzacz jest pod tekstem, a pobrany podkład działa bez internetu.',
     ),
   ];
 
