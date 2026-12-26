@@ -157,8 +157,9 @@ class _ReadingSection extends StatelessWidget {
           onChanged: appSettings.setKeepScreenOn,
         ),
         SettingsSwitch(
-          label: 'Nuty',
-          description: 'Przy pieśniach, które je mają, obok serduszka pojawia się nutka. Dotknij jej, aby zobaczyć nuty zamiast tekstu.',
+          label: 'Nuty i akordy',
+          description: 'Przy pieśniach, które je mają, obok serduszka pojawia się nutka. Dotknij jej, aby zobaczyć nuty, '
+              'a w pieśniach bez nut tekst z akordami.',
           value: appSettings.scoresEnabled,
           onChanged: appSettings.setScoresEnabled,
         ),

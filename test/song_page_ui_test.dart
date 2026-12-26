@@ -74,7 +74,7 @@ void main() {
       expect(find.byType(SvgPicture), findsNothing);
       expect(tester.widget<ScoreButton>(find.byType(ScoreButton)).active, isFalse);
 
-      await tester.tap(find.byTooltip('Pokaż nuty'));
+      await tester.tap(find.byTooltip('Pokaż nuty lub akordy'));
       await settle(tester);
       expect(find.byType(SvgPicture), findsOneWidget);
       Color? circle() {
@@ -127,7 +127,7 @@ void main() {
 
     clear(find.byType(SongContent));
     clear(find.byIcon(Icons.download_outlined));
-    await tester.tap(find.byTooltip('Pokaż nuty'));
+    await tester.tap(find.byTooltip('Pokaż nuty lub akordy'));
     await settle(tester);
     clear(find.byType(SvgPicture));
   });
@@ -149,7 +149,7 @@ void main() {
     testWidgets('a failure shows a message and a retry, not a crash', (tester) async {
       await tester.pumpWidget(host(page(FakeRemote(svg: null, dir: tmp))));
       await settle(tester);
-      expect(find.text('Nie udało się wczytać nut'), findsOneWidget);
+      expect(find.text('Nie udało się wczytać nut lub akordów'), findsOneWidget);
       expect(find.text('Spróbuj ponownie'), findsOneWidget);
     });
 

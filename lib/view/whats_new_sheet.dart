@@ -23,16 +23,16 @@ class WhatsNewSheet extends StatelessWidget {
   const WhatsNewSheet({super.key});
 
   static const String title = 'Co nowego w wersji ${WhatsNew.release}';
-  static const String lead = 'Do wybranych pieśni dodaliśmy nuty i nowe podkłady.';
+  static const String lead = 'Do wybranych pieśni dodaliśmy nuty, akordy w nowej formie i nowe podkłady.';
   static const String closeLabel = 'Rozumiem';
 
   /// Change it together with [WhatsNew.release].
   static const List<WhatsNewItem> items = [
     (
       icon: Icons.music_note,
-      title: 'Nuty',
-      text: 'Przy pieśniach, które je mają, obok serduszka jest nutka: dotknij jej, a zamiast tekstu zobaczysz nuty. Powiększysz je dwoma palcami, '
-          'a po obróceniu telefonu zobaczysz więcej taktów w linii. Nuty zastąpiły akordy.',
+      title: 'Nuty i akordy',
+      text: 'Przy pieśniach, które je mają, obok serduszka jest nutka. Dotknij jej, aby zobaczyć nuty, '
+          'a w pieśniach bez nut tekst z akordami. Powiększysz je dwoma palcami, a po obróceniu telefonu zmieści się więcej w linii.',
     ),
     (
       icon: Icons.play_circle_outline,

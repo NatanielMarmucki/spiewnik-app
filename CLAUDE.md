@@ -21,6 +21,7 @@ UI po polsku; kod, komentarze, commity i opisy PR po angielsku.
   Pieśń ze zbioru wskazywana numerem, własna — id. `lib/export/` — PDF listy i format pliku `.spiewnik`.
 - `lib/data/remote_content.dart`, `manifest_repository.dart`,
   `file_cache_service.dart` — manifest z CDN (`cdn.marmucki.dev`), cache plików, nuty (SVG) i podkłady audio; bez sieci aplikacja działa jak dawniej.
+  Pieśni bez nut mają w tych samych sekcjach manifestu arkusz „tekst z akordami”, też SVG; pieśń z nutami nie dostaje arkusza akordów.
   Nuty: `lib/view/score_content.dart`, kolory motywu `lib/theme/score_colors.dart`. Sekcja `scores` manifestu to układ szeroki,
   `scoresPhone` wąski (poniżej 600 dp). Sekcji `chords` nie usuwaj z manifestu: korzysta z niej wersja 12.2.
 - `lib/viewmodel/` — view modele: zwykłe klasy z `ValueNotifier`, zależności przez konstruktor.
