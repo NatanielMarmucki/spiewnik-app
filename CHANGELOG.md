@@ -2,6 +2,21 @@
 
 Versions 1.1.0 and 1.2.1 were released before the project moved to Conventional Commits and have no changelog.
 
+## [12.3.0](https://github.com/NatanielMarmucki/spiewnik-app/compare/v12.2.0...v12.3.0) (2026-12-26)
+
+
+### Features
+
+* chord sheets for songs without a score ([#72](https://github.com/NatanielMarmucki/spiewnik-app/issues/72)) ([77fc175](https://github.com/NatanielMarmucki/spiewnik-app/commit/77fc175befe44343bfa4f6aba593729fc8f0e94c))
+* rewrite „Co nowego” for 12.3 ([#73](https://github.com/NatanielMarmucki/spiewnik-app/issues/73)) ([971f200](https://github.com/NatanielMarmucki/spiewnik-app/commit/971f2002756be4ed0f32159ae401b8117d3d99a1))
+* scores from the remote manifest replace chords ([#70](https://github.com/NatanielMarmucki/spiewnik-app/issues/70)) ([54c447c](https://github.com/NatanielMarmucki/spiewnik-app/commit/54c447c24e71dd9df026593c2552d97e427638b5))
+
+
+### Bug Fixes
+
+* move the backing track once, when the slider is released ([#71](https://github.com/NatanielMarmucki/spiewnik-app/issues/71)) ([d43e36b](https://github.com/NatanielMarmucki/spiewnik-app/commit/d43e36b7332ac668f1b2a28e3ed8a0c7f825e325))
+* **settings:** Kontakt and O mnie point to spiewnik.marmucki.dev ([#68](https://github.com/NatanielMarmucki/spiewnik-app/issues/68)) ([20003a0](https://github.com/NatanielMarmucki/spiewnik-app/commit/20003a03256f1b4af91da1d0c1c88504067fc6da))
+
 ## [12.2.0](https://github.com/NatanielMarmucki/spiewnik-app/compare/v12.1.0...v12.2.0) (2026-12-11)
 
 
