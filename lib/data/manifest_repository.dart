@@ -8,9 +8,11 @@ import 'package:spiewnik/model/manifest.dart';
 
 /// The manifest of remote files: the copy from the last successful fetch is used at once, a fresh one is
 /// fetched in the background (5 s timeout). Without network and without a copy it is [Manifest.empty], and
-/// the app simply has no audio and chord buttons. Never throws.
+/// the app simply has no audio and score buttons. Never throws.
 class ManifestRepository {
-  static final Uri defaultUrl = Uri.parse('https://cdn.marmucki.dev/manifest.json');
+  /// `--dart-define=MANIFEST_URL=http://127.0.0.1:8765/manifest.json` tries out files before they are on the CDN.
+  static final Uri defaultUrl =
+      Uri.parse(const String.fromEnvironment('MANIFEST_URL', defaultValue: 'https://cdn.marmucki.dev/manifest.json'));
 
   final File storage;
   final Uri url;

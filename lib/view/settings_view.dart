@@ -29,43 +29,47 @@ class SettingsView extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Ustawienia'), centerTitle: true),
-      body: ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8.0),
-        children: [
-          const _ReadingSection(),
-          const _AppearanceSection(),
-          SettingsSection(
-            title: 'Aplikacja',
-            children: [
-              const DownloadedAudioRow(),
-              SettingsRow(
-                icon: Icons.sms,
-                label: 'Kontakt',
-                onTap: () => _openPage(context, settingsViewModel, 'https://spiewnik.marmucki.dev/#kontakt'),
-              ),
-              SettingsRow(
-                icon: Icons.person,
-                label: 'O mnie',
-                onTap: () => _openPage(context, settingsViewModel, 'https://spiewnik.marmucki.dev/'),
-              ),
-              SettingsRow(
-                icon: Icons.favorite_border,
-                label: 'Wesprzyj',
-                onTap: () => _openPage(context, settingsViewModel, 'https://suppi.pl/spiewnik'),
-              ),
-              SettingsRow(
-                icon: Icons.error_outline,
-                label: 'Zgłoś błąd',
-                onTap: () => _reportBug(context, settingsViewModel),
-              ),
-            ],
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 22.0),
-            child: DataMigrationNotice(settingsViewModel: settingsViewModel),
-          ),
-          const SizedBox(height: 24.0),
-        ],
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.symmetric(vertical: 8.0),
+          children: [
+            const _ReadingSection(),
+            const _AppearanceSection(),
+            SettingsSection(
+              title: 'Aplikacja',
+              children: [
+                const DownloadedAudioRow(),
+                SettingsRow(
+                  icon: Icons.sms,
+                  label: 'Kontakt',
+                  onTap: () => _openPage(context, settingsViewModel, 'https://spiewnik.marmucki.dev/#kontakt'),
+                ),
+                SettingsRow(
+                  icon: Icons.person,
+                  label: 'O mnie',
+                  onTap: () => _openPage(context, settingsViewModel, 'https://spiewnik.marmucki.dev/'),
+                ),
+                SettingsRow(
+                  icon: Icons.favorite_border,
+                  label: 'Wesprzyj',
+                  onTap: () => _openPage(context, settingsViewModel, 'https://suppi.pl/spiewnik'),
+                ),
+                SettingsRow(
+                  icon: Icons.error_outline,
+                  label: 'Zgłoś błąd',
+                  onTap: () => _reportBug(context, settingsViewModel),
+                ),
+              ],
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 22.0),
+              child: DataMigrationNotice(settingsViewModel: settingsViewModel),
+            ),
+            const SizedBox(height: 24.0),
+          ],
+        ),
       ),
     );
   }
@@ -153,10 +157,10 @@ class _ReadingSection extends StatelessWidget {
           onChanged: appSettings.setKeepScreenOn,
         ),
         SettingsSwitch(
-          label: 'Akordy',
-          description: 'Przy pieśniach, które je mają, pojawia się zakładka „Akordy” z transpozycją.',
-          value: appSettings.chordsEnabled,
-          onChanged: appSettings.setChordsEnabled,
+          label: 'Nuty',
+          description: 'Przy pieśniach, które je mają, obok serduszka pojawia się nutka. Dotknij jej, aby zobaczyć nuty zamiast tekstu.',
+          value: appSettings.scoresEnabled,
+          onChanged: appSettings.setScoresEnabled,
         ),
         SettingsSwitch(
           label: 'Podkłady',

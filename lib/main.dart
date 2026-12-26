@@ -145,7 +145,7 @@ void main() async {
   unawaited(ReviewService(logger: logger).onLaunch());
 }
 
-/// The manifest is read from disk here (fast) and refreshed in the background; without it the app has no chords
+/// The manifest is read from disk here (fast) and refreshed in the background; without it the app has no scores
 /// and no audio but works as before.
 Future<RemoteContent?> _setUpRemoteContent() async {
   try {
@@ -295,9 +295,13 @@ class _HomeScreenState extends State<HomeScreen> {
         },
         child: Scaffold(
           appBar: selection == null ? _appBar() : _selectionAppBar(selection.length),
-          body: IndexedStack(
-            index: _selectedIndex,
-            children: _buildScreens(),
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: IndexedStack(
+              index: _selectedIndex,
+              children: _buildScreens(),
+            ),
           ),
           bottomNavigationBar: selection == null
               ? AppNavigationBar(

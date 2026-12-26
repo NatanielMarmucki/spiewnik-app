@@ -126,36 +126,40 @@ class MySongFormViewState extends State<MySongFormView> {
             ),
           ],
         ),
-        body: Form(
-          key: _formKey,
-          autovalidateMode: _autovalidateMode,
-          child: ListView(
-            padding: const EdgeInsets.all(16.0),
-            children: [
-              TextFormField(
-                controller: _titleController,
-                decoration: const InputDecoration(labelText: 'Tytuł'),
-                textCapitalization: TextCapitalization.sentences,
-                textInputAction: TextInputAction.next,
-                validator: (value) => _requireText(value, 'Podaj tytuł pieśni'),
-              ),
-              const SizedBox(height: 16.0),
-              TextFormField(
-                controller: _contentController,
-                decoration: InputDecoration(
-                  labelText: 'Treść',
-                  alignLabelWithHint: true,
-                  border: contentBorder,
-                  enabledBorder: contentBorder,
-                  focusedBorder: focusedContentBorder,
+        body: SafeArea(
+          top: false,
+          bottom: false,
+          child: Form(
+            key: _formKey,
+            autovalidateMode: _autovalidateMode,
+            child: ListView(
+              padding: const EdgeInsets.all(16.0),
+              children: [
+                TextFormField(
+                  controller: _titleController,
+                  decoration: const InputDecoration(labelText: 'Tytuł'),
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  validator: (value) => _requireText(value, 'Podaj tytuł pieśni'),
                 ),
-                textCapitalization: TextCapitalization.sentences,
-                keyboardType: TextInputType.multiline,
-                minLines: 12,
-                maxLines: null,
-                validator: (value) => _requireText(value, 'Podaj treść pieśni'),
-              ),
-            ],
+                const SizedBox(height: 16.0),
+                TextFormField(
+                  controller: _contentController,
+                  decoration: InputDecoration(
+                    labelText: 'Treść',
+                    alignLabelWithHint: true,
+                    border: contentBorder,
+                    enabledBorder: contentBorder,
+                    focusedBorder: focusedContentBorder,
+                  ),
+                  textCapitalization: TextCapitalization.sentences,
+                  keyboardType: TextInputType.multiline,
+                  minLines: 12,
+                  maxLines: null,
+                  validator: (value) => _requireText(value, 'Podaj treść pieśni'),
+                ),
+              ],
+            ),
           ),
         ),
       ),

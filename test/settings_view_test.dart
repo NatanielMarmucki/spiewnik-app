@@ -144,15 +144,15 @@ void main() {
     });
   });
 
-  group('chords', () {
-    testWidgets('are off by default; the switch turns them on and saves it', (tester) async {
+  group('scores', () {
+    testWidgets('are on by default; the switch turns them off and saves it', (tester) async {
       await pumpSettings(tester);
-      expect(appSettings.chordsEnabled, isFalse);
+      expect(appSettings.scoresEnabled, isTrue);
 
       await tapVisible(tester, find.byType(Switch).at(1));
 
-      expect(appSettings.chordsEnabled, isTrue);
-      expect((await SharedPreferences.getInstance()).getBool(AppSettingsModel.chordsEnabledKey), isTrue);
+      expect(appSettings.scoresEnabled, isFalse);
+      expect((await SharedPreferences.getInstance()).getBool(AppSettingsModel.scoresEnabledKey), isFalse);
     });
   });
 

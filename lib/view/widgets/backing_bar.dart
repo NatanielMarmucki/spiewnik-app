@@ -64,9 +64,14 @@ class _BackingBarState extends State<BackingBar> {
           }
           return ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: SongTextScale.sideMargin - 6),
-              child: _content(context),
+            // Beside the camera cutout when the phone is held sideways.
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: SongTextScale.sideMargin - 6),
+                child: _content(context),
+              ),
             ),
           );
         },

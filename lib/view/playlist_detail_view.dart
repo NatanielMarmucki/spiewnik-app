@@ -300,44 +300,48 @@ class _PlaylistDetailViewState extends State<PlaylistDetailView> {
               ),
             ],
           ),
-          body: details.entries.isEmpty
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Header(details: details, hint: false),
-                    Expanded(
-                      child: EmptyState(
-                        icon: Icons.queue_music,
-                        title: 'Lista jest pusta',
-                        message: 'Wybierz pieśni ze śpiewnika albo swoje. Kolejność zmienisz potem, przeciągając je.',
-                        secondaryActionLabel: '+ Dodaj pieśni',
-                        onSecondaryAction: _addSongs,
+          body: SafeArea(
+            top: false,
+            bottom: false,
+            child: details.entries.isEmpty
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _Header(details: details, hint: false),
+                      Expanded(
+                        child: EmptyState(
+                          icon: Icons.queue_music,
+                          title: 'Lista jest pusta',
+                          message: 'Wybierz pieśni ze śpiewnika albo swoje. Kolejność zmienisz potem, przeciągając je.',
+                          secondaryActionLabel: '+ Dodaj pieśni',
+                          onSecondaryAction: _addSongs,
+                        ),
+                      ),
+                    ],
+                  )
+                : ValueListenableBuilder<bool>(
+                    valueListenable: _viewModel.reorderHintSeenNotifier,
+                    builder: (context, hintSeen, _) => ReorderableListView.builder(
+                      header: _Header(details: details, hint: !hintSeen && details.entries.length > 1),
+                      buildDefaultDragHandles: false,
+                      itemCount: details.entries.length,
+                      onReorderStart: (_) => HapticFeedback.mediumImpact(),
+                      onReorderEnd: (_) => HapticFeedback.selectionClick(),
+                      onReorderItem: (from, to) => _move(details, from, to),
+                      proxyDecorator: (child, index, animation) => _DraggedRow(child: child),
+                      itemBuilder: (context, index) => _EntryRow(
+                        key: ValueKey(details.entries[index].ref),
+                        index: index,
+                        entry: details.entries[index],
+                        count: details.entries.length,
+                        onTap: () => _openSong(details, index),
+                        onMenu: () => _showRowMenu(details, index),
+                        onMove: (to) => _move(details, index, to),
+                        onRemove: () => _remove(details, index),
                       ),
                     ),
-                  ],
-                )
-              : ValueListenableBuilder<bool>(
-                  valueListenable: _viewModel.reorderHintSeenNotifier,
-                  builder: (context, hintSeen, _) => ReorderableListView.builder(
-                    header: _Header(details: details, hint: !hintSeen && details.entries.length > 1),
-                    buildDefaultDragHandles: false,
-                    itemCount: details.entries.length,
-                    onReorderStart: (_) => HapticFeedback.mediumImpact(),
-                    onReorderEnd: (_) => HapticFeedback.selectionClick(),
-                    onReorderItem: (from, to) => _move(details, from, to),
-                    proxyDecorator: (child, index, animation) => _DraggedRow(child: child),
-                    itemBuilder: (context, index) => _EntryRow(
-                      key: ValueKey(details.entries[index].ref),
-                      index: index,
-                      entry: details.entries[index],
-                      count: details.entries.length,
-                      onTap: () => _openSong(details, index),
-                      onMenu: () => _showRowMenu(details, index),
-                      onMove: (to) => _move(details, index, to),
-                      onRemove: () => _remove(details, index),
-                    ),
                   ),
-                ),
+          ),
           // Two quiet buttons instead of a filled one: the list itself is the content here.
           bottomNavigationBar: details.entries.isEmpty
               ? null
